@@ -1,44 +1,9 @@
-﻿$user=$env:USERNAME
+﻿."\\mathworks\Public\Nadjib_Benatmane\scripts\include\start.ps1"
+$user=$env:USERNAME
 
-# W: is the drive I have mapped to \\mathworks\devel\sbs
-# This would be different to for different users.
-$sandboxes=dir W:\21\$user*
 
-######################################
-#Look for $user sandboxes. If there are
-#more than one, ask user to choose one.
-#If none are found, tell user and exit.
-######################################
-
-if($sandboxes.count -eq 0){
-    Write-Host No sandbox found for $user in \\mathworks\devel\sbs\21
-    exit
-    }
-
-if($sandboxes.count -eq 1){
-    $sandbox=$sandboxes
-    }
-else{
-
-    Write-host Enter the number corresponding the sandbox you want to use:`n
-    $count=0;
-    while ($count -lt $sandboxes.count){
-        Write-Host ($count+1)"--> "($sandboxes[$count].name)
-        $count++
-        }
-
-    $sandbox=Read-host `n
-    $sandbox=$sandboxes[$sandbox-1]
-    write-host You selected $sandbox
-    }
-
-$template_path="C:\Users\nbenatma\Desktop\xml_scripts\compiler_template.xml"
+$template_path="H:\xml_script\compiler_template.xml"
 $template_xml = ( Select-Xml -Path $template_path -XPath / ).Node;
-
-$ns= New-Object System.Xml.XmlNamespaceManager($template_xml.NameTable)
-$ns.AddNamespace("ns",$template_xml.DocumentElement.xmlns)
-$ns.AddNamespace("xlink",$template_xml.DocumentElement.xlink)
-
 
 $compiler_ui=Read-Host -Prompt "Enter UI name of compiler inside double quotes, e.g. `"Compiler UI name`" `n"
 $compiler_ui=$compiler_ui.Substring(1,$compiler_ui.length-2)
@@ -67,25 +32,29 @@ else {
 
 $list_of_targets=@()
 
-if ($compiler_xml.compiler.target.count -eq 0){
-    Write-host "Error: no targets found! Check $compiler_cmd.xml content."
-    exit
-}
-
-for ($i=0; $i -lt $compiler_xml.compiler.target.count; $i++){
-    if (-not $compiler_xml.compiler.target[$i].supportedby){
-        $list_of_targets+=$compiler_xml.compiler.target[$i].name
+if($compiler_xml.compiler.target){
+    foreach($target_name in $compiler_xml.compiler.target){
+        if(-not $target_name.supportedby){
+            $list_of_targets+=$target_name.name
+        }
+        
+    
     }
 }
-
-foreach ($target in $list_of_targets){
-    if ($list_of_targets.IndexOf($target) -ne 0){
+else{
+    Write-host "Error: no targets found! Check $compiler_cmd.xml content."
+    return
+}
+$count=$list_of_targets.count-1
+while($count){
         $new_row=$template_xml.SelectSingleNode("//ns:tbody//ns:row", $ns).Clone()
         $template_xml.SelectSingleNode("//ns:tbody", $ns).AppendChild($new_row)
-        
-    }
+        $count-=1
+
 }
 
+
+#Table content
 foreach ($target in $list_of_targets){
     $index=$list_of_targets.IndexOf("$target")
     $row=$template_xml.SelectNodes("//ns:row[$index+1]//ns:replaceable", $ns)
@@ -106,63 +75,63 @@ foreach ($target in $list_of_targets){
         }
 
         if($entry.innertext -eq "short_size"){
-            $short_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_short']").value)*8
+            $short_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_short']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$short_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "int_size"){
-            $int_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_int']").value)*8
+            $int_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_int']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$int_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "long_size"){
-            $long_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_long']").value)*8
+            $long_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_long']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$long_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "long_long_size"){
-            $long_long_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_long_long']").value)*8
+            $long_long_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_long_long']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$long_long_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "float_size"){
-            $float_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_float']").value)*8
+            $float_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_float']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$float_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "double_size"){
-            $double_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_double']").value)*8
+            $double_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_double']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$double_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "long_double_size"){
-            $long_double_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_long_double']").value)*8
+            $long_double_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_long_double']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$long_double_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "ptr_size"){
-            $pointer_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_pointer']").value)*8
+            $pointer_size=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--sizeof_pointer']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$pointer_size"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
         }
 
         if($entry.innertext -eq "alignment"){
-            $alignment=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--max_alignment']").value)*8
+            $alignment=[int]($compiler_xml.SelectSingleNode("//target[@name='$target']//options/option[@name='--max_alignment']").value)*$char_size
             $entry.ParentNode.InsertAfter($template_xml.CreateTextNode("$alignment"), $entry)
             $entry.ParentNode.RemoveChild($entry)
         
@@ -270,17 +239,13 @@ foreach ($node in $nodes){
 
 
 
-$comment1=$template_xml.CreateComment("`n ### Make sure to generate an ID and to rebuild targetdb!`n ### Make sure to set value of 'Introduced' inside <releaseinfo>")
+$comment1=$template_xml.CreateComment("`n ### Make sure to rebuild targetdb!`n ### Make sure to set value of 'Introduced' inside <releaseinfo>")
 $template_xml.refentry.insertbefore($comment1, $template_xml.refentry.refnamediv)
 
+$uuid=(New-Guid).guid
+$uuid="mw_"+$uuid
+$template_xml.refentry.SetAttribute("xml:id","$uuid")
 
 
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-$saveParam = New-Object System.IO.StreamWriter("C:\users\$user\Desktop\target_compiler_target_processor_type_$compiler_cmd.xml", $false, $utf8WithoutBom)
-$template_xml.Save($saveParam)
-$saveParam.Close()
-
-
-
-
-#$template_xml.save("C:\users\nbenatma\desktop\$compiler_cmd.xml")
+save_noBOM $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\analysis_options\target_compiler_target_processor_type_$compiler_cmd.xml $template_xml
+p4 add -d -c default $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\analysis_options\target_compiler_target_processor_type_$compiler_cmd.xml

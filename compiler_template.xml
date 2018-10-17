@@ -41,8 +41,9 @@
     </refsect1>
     <refsect1>
         <title>Settings</title>
-        <para>The targets use these default sizes in bits for the fundamental types. You do not see
-            these sizes in the user interface.<informaltable pgwide="1" tabstyle="shaded_ruled">
+        <para presentation="online;csh">The targets use these default sizes in bits for the
+            fundamental types. You do not see these sizes in the user interface.<informaltable
+                pgwide="1" tabstyle="shaded_ruled">
                 <tgroup cols="15">
                     <colspec colname="col1" colwidth="9.52*"/>
                     <colspec colname="col2" colwidth="2.98*"/>
@@ -99,11 +100,8 @@
                     </tbody>
                 </tgroup>
             </informaltable></para>
-        <para>If you use the <replaceable>compiler_ui</replaceable> compiler flags to change any of
-            these default specifications and want to emulate these flags, contact <xi:include
-                href="urn:mathworks:pn:tm_mathworks_without_the.xml">
-                <xi:fallback><!-- fallback for tm_mathworks_without_the --></xi:fallback>
-            </xi:include> Technical Support.</para>
+        <para presentation="printvendor;pdf">To see the default sizes in bits for the fundamental
+            types that the targets use, see the contextual help.</para>
     </refsect1>
     <refsect1>
         <title>Tips</title>
