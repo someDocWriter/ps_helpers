@@ -1,4 +1,4 @@
-﻿<#
+<#
 This script asks the user to input a cluster name, but really it should be a BR*****d cluster,
 then it uses that to compare the doc mapping for that release to the current mapping on the 
 CERT C website here:
@@ -19,8 +19,7 @@ $ns.AddNamespace("mw", $doc_center.DocumentElement.mw)
 $ns.AddNamespace("version", $doc_center.DocumentElement.version)
 
 
-Set-Variable catalogs \\mathworks\devel\jobarchive\BR2018ad\latest_pass\matlab\polyspace\src\shared\definitions\catalogs\;
-[xml]$cert_book=Get-Content $catalogs\cert_catalog.xml
+Set-Variable catalogs $root\polyspace\src\shared\definitions\catalogs\;
 
 
 
