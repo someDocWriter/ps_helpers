@@ -23,8 +23,7 @@ $checks=$autosar_catalog.SelectNodes("//check")
 foreach($check in $checks){
 
 
-    $autosar_family=$check.parentnode.family.replace("_", " ")
-    $autosar_family=(Get-Culture).textinfo.ToTitleCase("$autosar_family".tolower());
+	$autosar_family=($check.parentnode.name -replace "\d+", "").trim()
     $autosar_id=$check.id
 
     $test_id=("autosar_cpp14_$autosar_id").tolower()
@@ -129,7 +128,7 @@ foreach($check in $checks){
         $href="../misra_cpp_2008/$href"
         $troubleshooting.href="$href"
 
-        $autosar_id=$autosar_id.tolower()
+        $autosar_id=$autosar_id.replace("-","_").tolower()
         $autosar_id="autosar_cpp14_$autosar_id"
 
         $anchor=new_elem 'anchor' $autosar_xml

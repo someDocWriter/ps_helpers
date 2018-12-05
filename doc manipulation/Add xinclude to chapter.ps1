@@ -23,13 +23,20 @@ $files=( dir $file_path\*.xml)
 Set-Location $chapter_directory
 $relative_path=Resolve-Path -path $file_path -relative
 $relative_path=$relative_path.replace("\","/")
-
-foreach($file in ($files.name |sort )){
-
-
-    if(-not($chapter.SelectSingleNode("//xi:include[contains(@href,'/$file')]",$ns))){
-        #$file
+$list=@()
+$arr=@{}
+foreach($file in $files.name) {
+    [xml]$xml=get-content $relative_path\$file
+    $refname=$xml.refentry.refnamediv.refname.trim()
+    $arr["$refname"]="$relative_path/$file"
+}
+foreach($file in $files.name){
     
+   if(-not($chapter.SelectSingleNode("//xi:include[contains(@href,'/$file')]",$ns))){
+        #$file
+        [xml]$xml=get-content $relative_path\$file
+        $new_refname=$xml.refentry.refnamediv.refname.trim()
+
         $xinclude=new_elem 'xi:include' $chapter
                 
         $xinclude.SetAttribute('xmlns:xi',$doc_center.DocumentElement.xi)
@@ -42,10 +49,32 @@ foreach($file in ($files.name |sort )){
         $xinclude.AppendChild($fallback) | out-null
 
         $xincludes=$chapter.SelectNodes("//xi:include[contains(@href, '$relative_path')]",$ns)
-        $list=$xincludes.href
-        $index=list_sort $list $xinclude_path_href
 
-        $chapter.chapter.insertbefore($xinclude, $xincludes[$index]) | Out-Null
+        if (-not($xincludes.count)) {
+            $chapter.chapter.appendchild($xinclude) | out-null
+        }
+        else{
+            $list=@()
+            foreach($path in $xincludes.href){
+                [xml]$xml=Get-Content $path
+                $list+=$xml.refentry.refnamediv.refname.trim()
+            
+            }
+            $list=$list | sort { $_.substring(0) }
+            $new_list=@()
+            $new_list+=$list
+            $new_list+=$new_refname
+            $new_list=$new_list | sort { $_.substring(0) }
+            $index=$new_list.IndexOf($new_refname)
+            if($index -lt $list.count){
+                $refname=$list[$index]
+                if($list.count -eq 1) {$refname=$list}
+                $xinclude_index=$xincludes.href.indexof($arr.$refname)
+                $chapter.chapter.insertbefore($xinclude, $xincludes[$xinclude_index]) | Out-Null
+            }
+            else {$chapter.chapter.AppendChild($xinclude) }
+        }
+
     }
    
 }

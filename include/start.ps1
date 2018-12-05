@@ -37,6 +37,12 @@ function new_elem ($elem_name, $master_file) { <# createelement method requires 
     return $elem
 
 }
+function get_xml($path){
+
+    $xml=( Select-Xml -Path $path -XPath / ).Node;
+    return $xml;
+
+}
 function list_sort($list, $new_entry){
                                 $sorted_list=@()
                             

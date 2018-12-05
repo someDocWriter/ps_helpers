@@ -5,7 +5,7 @@ $table_xml = ( Select-Xml -Path $sandbox\matlab\doc\src\toolbox\shareddoc\polysp
 
 
 #$rows_checkers=$table_xml.SelectNodes("//ns:section[@xml:id='bvh7j77']//ns:tbody/ns:row", $ns)
-$files=dir $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\*.xml
+$files=dir $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\*.xml
 
 $additions=@()
 $additions2=@()
@@ -14,7 +14,7 @@ foreach ($file in $files.name){
 
     #$file
 
-    [xml]$checker_xml=Get-Content $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\$file
+   [xml]$checker_xml=Get-Content $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\$file
     #$checker_href=
     $checker_href='bugfinder_ref#'+$checker_xml.refentry.id
     $rows_checkers=$table_xml.SelectNodes("//ns:section[@xml:id='bvh7j77']//ns:tbody/ns:row", $ns)
