@@ -1,5 +1,5 @@
 ﻿
-."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+."H:\xml_script\include\start.ps1"
 
 
 # Path for checker ref page template
@@ -18,7 +18,7 @@ if(-not(Test-Path $savepath)  ) {mkdir $savepath};
 
 
 
-$checks=$autosar_catalog.SelectNodes("//check")
+$checks=$autosar_catalog.SelectNodes("//check[@implemented='true']")
 
 foreach($check in $checks){
 
@@ -29,7 +29,7 @@ foreach($check in $checks){
     $test_id=("autosar_cpp14_$autosar_id").tolower()
     if(Test-Path $savepath\$test_id.xml) {continue;}
     
-    $autosar_title="Autosar C++ 14 Rule $autosar_id"
+    $autosar_title="AUTOSAR C++14 Rule $autosar_id"
     $autosar_description=$check.description
 
     $autosar_xml= ( Select-Xml -Path $template\Reference_page-Other.xml -XPath / ).Node;

@@ -1,4 +1,4 @@
-﻿."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+﻿."H:\xml_script\include\start.ps1"
 
 $root="$sandbox\matlab\doc\src\toolbox"
 $chapter_path=Read-Host -Prompt "Enter path of chapter file relative to $root\:`n"
@@ -17,7 +17,8 @@ $file_path=Read-Host -Prompt "Enter folder path of files to xinclude relative to
 $file_path="$root\$file_path".Replace("\\","\")
 
 
-$chapter=(Select-Xml -path $chapter_path -XPath /).Node
+$chapter=get_xml $chapter_path
+
 
 $files=( dir $file_path\*.xml)
 Set-Location $chapter_directory
@@ -36,6 +37,10 @@ foreach($file in $files.name){
         #$file
         [xml]$xml=get-content $relative_path\$file
         $new_refname=$xml.refentry.refnamediv.refname.trim()
+        $group=$xml.SelectSingleNode("//ns:emphasis[text()='Group:']",$ns).NextSibling.innertext.trim()
+       
+
+        
 
         $xinclude=new_elem 'xi:include' $chapter
                 
@@ -48,10 +53,12 @@ foreach($file in $files.name){
 
         $xinclude.AppendChild($fallback) | out-null
 
-        $xincludes=$chapter.SelectNodes("//xi:include[contains(@href, '$relative_path')]",$ns)
+        $xincludes=$chapter.SelectNodes("//ns:section[./ns:title[text()='$group']]//xi:include[contains(@href, '$relative_path')]",$ns)
+
+        $section=$chapter.SelectSingleNode("//ns:section[./ns:title[text()='$group']]", $ns)
 
         if (-not($xincludes.count)) {
-            $chapter.chapter.appendchild($xinclude) | out-null
+            $section.appendchild($xinclude) | out-null
         }
         else{
             $list=@()
@@ -70,9 +77,9 @@ foreach($file in $files.name){
                 $refname=$list[$index]
                 if($list.count -eq 1) {$refname=$list}
                 $xinclude_index=$xincludes.href.indexof($arr.$refname)
-                $chapter.chapter.insertbefore($xinclude, $xincludes[$xinclude_index]) | Out-Null
+                $section.insertbefore($xinclude, $xincludes[$xinclude_index]) | Out-Null
             }
-            else {$chapter.chapter.AppendChild($xinclude) }
+            else {$section.AppendChild($xinclude) }
         }
 
     }
@@ -82,6 +89,60 @@ foreach($file in $files.name){
 
 
 save_noBOM $chapter_path $chapter
+
+<#
+[hashtable]$category_num=@{};
+$category_num["Declarations and Initialization (DCL)"]="01. Declarations and Initialization (DCL)";
+$category_num["Expressions (EXP)"]="02. Expressions (EXP)";
+$category_num["Integers (INT)"]="03. Integers (INT)";
+$category_num["Containers (CTR)"]="04. Containers (CTR)";
+$category_num["Characters and Strings (STR)"]="05. Characters and Strings (STR)";
+$category_num["Memory Management (MEM)"]="06. Memory Management (MEM)";
+$category_num["Input Output (FIO)"]="07. Input Output (FIO)";
+$category_num["Exceptions and Error Handling (ERR)"]="08. Exceptions and Error Handling (ERR))";
+$category_num["Object Oriented Programming (OOP)"]="09. Object Oriented Programming (OOP))";
+$category_num["Concurrency (CON)"]="10. Concurrency (CON)";
+$category_num["Miscellaneous (MSC)"]="49. Miscellaneous (MSC)";
+
+$chapter=get_xml .\matlab\doc\src\toolbox\shareddoc\polyspace\ref\coding_rules\ch_cert_cpp.xml
+
+    foreach($sec_title in $category_num.Values | sort){
+            $sub_section=new_elem 'section' $chapter
+            $title=new_elem 'title' $chapter
+            $title.innertext="$sec_title"
+            $sub_section.AppendChild($title) | out-null
+            $chapter.chapter.AppendChild($sub_section) | out-null
+
+            }
+$sections=$chapter.selectnodes("//ns:section", $ns)
+
+Foreach($section in $sections){
+
+        if($section.title.innertext -match 'Rules'){
+            $sub_section=new_elem 'section' $chapter
+            $title=new_elem 'title' $chapter
+            $title.innertext="Rule $sec_title"
+            $sub_section.AppendChild($title) | out-null
+            $section.AppendChild($sub_section) | out-null
+            
+        
+        }
+        else{
+            $sub_section=new_elem 'section' $chapter
+            $title=new_elem 'title' $chapter
+            $title.innertext="Rec. $sec_title"
+            $sub_section.AppendChild($title) | out-null
+            $section.AppendChild($sub_section) | out-null        
+        
+        }
+        
+
+
+    }
+
+
+
+save_noBOM W:\21\nbenatma.19a6\matlab\doc\src\toolbox\shareddoc\polyspace\ref\coding_rules\ch_cert_cpp.xml $chapter#>
 
 
 

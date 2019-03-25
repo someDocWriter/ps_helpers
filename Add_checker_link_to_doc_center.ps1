@@ -11,7 +11,7 @@ systematic. For example, the way Security defects are grouped. So not using this
 #>
 
 
-."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+."H:\xml_script\include\start.ps1"
 
 p4 edit $sandbox\matlab\doc\src\toolbox\bugfinder\doc_center\bugfinder_doc_center.xml
 $file_xml = ( Select-Xml -Path $sandbox\matlab\doc\src\toolbox\bugfinder\doc_center\bugfinder_doc_center.xml -XPath / ).Node 

@@ -11,38 +11,60 @@ function new_elem ($elem_name, $master_file) { <# createelement method requires 
 
     if($elem_name -eq "xi:include"){
         $elem=$master_file.CreateElement($elem_name,"http://www.w3.org/2001/XInclude" );
+        $elem.Attributes.Append($master_file.CreateAttribute('href')) | Out-Null
     }
     else{
         $elem=$master_file.CreateElement($elem_name,"http://docbook.org/ns/docbook" );
     }
     
-    if($elem_name -eq 'runtimecheck'){
+    if($elem_name -eq 'runtimecheck' -or 
+        $elem_name -eq 'analysisopt' -or 
+        $elem_name -eq 'function' -or 
+        $elem_name -eq 'class' -or 
+        $elem_name -eq 'sysobj' -or 
+        $elem_name -eq 'property' -or 
+        $elem_name -eq 'object'){
 
         $elem.Attributes.Append($master_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
         $elem.Attributes.Append($master_file.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
         $elem.role="http://docbook.org/xlink/role/olink";       
     
     }
+
     if($elem_name -eq 'link'){
         $elem.Attributes.Append($master_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
     
         
     }
-    if($elem_name -eq 'xi:include'){
-        $elem.Attributes.Append($master_file.CreateAttribute('href')) | Out-Null
-    
-        
-    }
+
  
     return $elem
 
 }
+
 function get_xml($path){
 
     $xml=( Select-Xml -Path $path -XPath / ).Node;
     return $xml;
 
 }
+
+function Previous_sibling ($node){
+    $node.previoussibling
+    if ($node.previoussibling.nodetype -eq 'Whitespace'){
+    
+        $node.previoussibling.previoussibling
+    }
+   } #Get previous sibling, if it's whitespace, get its previous sibling
+
+function Next_sibling ($node){
+    $node.nextsibling
+    if ($node.nextsibling.nodetype -eq 'Whitespace'){
+    
+        $node.nextsibling.nextsibling
+    }
+    } #Get next sibling, if it's whitespace, get its next sibling
+
 function list_sort($list, $new_entry){
                                 $sorted_list=@()
                             
@@ -50,8 +72,10 @@ function list_sort($list, $new_entry){
                                 $sorted_list+=$new_entry
                                 $sorted_list= $sorted_list | sort { $_.substring(0) }
                                 $index=$sorted_list.indexof($new_entry)
+                               
                                 return $index
                              }
+
 function save_noBOM($path, $xml_object){
 
     $utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
@@ -98,7 +122,7 @@ else{
 #Set-Variable user $env:USERNAME
 #Set-Variable sandbox_path \\mathworks\devel\sbs\21\$user.sandbox\matlab\doc\src\toolbox
 
-$doc_center= ( Select-Xml -Path $sandbox\matlab\doc\src\toolbox\bugfinder\doc_center\bugfinder_doc_center.xml -XPath / ).Node
+$doc_center= ( Select-Xml -Path $sandbox\matlab\doc\tools\Oxygen\frameworks\tmwbook.framework\templates\tmwbook\Release_Notes_Book.xml -XPath / ).Node
 
 $ns= New-Object System.Xml.XmlNamespaceManager($doc_center.NameTable)
 $ns.AddNamespace("ns",$doc_center.DocumentElement.xmlns)

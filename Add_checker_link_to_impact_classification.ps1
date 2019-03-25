@@ -10,23 +10,14 @@ append listitem to subsection, sorting gui names alphabetically.
 #>
 
 
-."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+."H:\xml_script\include\start.ps1"
 
 p4 edit $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml
 
-$impact_file = ( Select-Xml -Path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml -XPath / ).Node 
-<#
-function list_sort($list, $new_entry){
-                                $sorted_list=@()
-                            
-                                foreach ($text in $list){$sorted_list+=$text}
-                                $sorted_list+=$new_entry
-                                $sorted_list= $sorted_list | sort { $_.substring(0) }
-                                $index=$sorted_list.indexof($new_entry)
-                                return $index
-                             }#>
+$impact_file =get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml 
 
-$files=(dir $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\*.xml)
+
+$files=(dir $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\*.xml)
 Out-Null
 
 $added=@()
@@ -34,7 +25,7 @@ $errors=@()
 
 foreach ($file in $files.name){
 
-    [xml]$file_xml=get-content $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\$file
+    [xml]$file_xml=get-content $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\$file
 
     $checker_href='bugfinder_ref#'+$file_xml.refentry.id
     $checker_longname=$file_xml.refentry.refnamediv.refname
@@ -45,8 +36,8 @@ foreach ($file in $files.name){
     $TextInfo = (Get-Culture).TextInfo
     $checker_group=$TextInfo.ToTitleCase($checker_group) #make first letter of all words uppercase
 
-    $section=$impact_file.SelectNodes("//ns:section[./ns:title[contains(text(),'$checker_impact')]]/ns:section[./ns:title[contains(text(),'$checker_group')]]//ns:itemizedlist", $ns)
-    $runtimechecks=$impact_file.SelectNodes("//ns:section[./ns:title[contains(text(),'$checker_impact')]]/ns:section[./ns:title[contains(text(),'$checker_group')]]//ns:runtimecheck", $ns)
+    $section=$impact_file.SelectNodes("//ns:section[./ns:title[contains(.,'$checker_impact')]]/ns:section[./ns:title[contains(.,'$checker_group')]]//ns:itemizedlist", $ns)
+    $runtimechecks=$impact_file.SelectNodes("//ns:section[./ns:title[contains(.,'$checker_impact')]]/ns:section[./ns:title[contains(.,'$checker_group')]]//ns:runtimecheck", $ns)
     
 
     if($section.haschildnodes){
@@ -58,8 +49,7 @@ foreach ($file in $files.name){
             $listitem=new_elem 'listitem' $impact_file # $impact_file.CreateElement('listitem', "http://docbook.org/ns/docbook");
             $para=new_elem 'para' $impact_file # $impact_file.CreateElement('para', "http://docbook.org/ns/docbook");
             $runtimecheck=new_elem 'runtimecheck' $impact_file
-            #$runtimecheck.Attributes.Append($impact_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
-            #$runtimecheck.Attributes.Append($impact_file.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null
+
 
             $runtimecheck.role="http://docbook.org/xlink/role/olink";
             $runtimecheck.href=$checker_href;
@@ -148,11 +138,8 @@ foreach ($link in $low){
 } 
 #>
 
+save_noBOM $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml $impact_file
 
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-$saveParam = New-Object System.IO.StreamWriter("$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml", $false, $utf8WithoutBom)
-$impact_file.Save($saveParam)
-$saveParam.Close()
 
 if($added){
     Write-Host `############`n

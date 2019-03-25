@@ -1,7 +1,8 @@
 ﻿."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
 
-p4 edit $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_fix_or_comment_results.xml
-$table_xml = ( Select-Xml -Path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_fix_or_comment_results.xml -XPath / ).Node 
+$file_table="$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml"
+p4 edit $file_table
+$table_xml = get_xml $file_table 
 
 
 #$rows_checkers=$table_xml.SelectNodes("//ns:section[@xml:id='bvh7j77']//ns:tbody/ns:row", $ns)
@@ -17,7 +18,7 @@ foreach ($file in $files.name){
    [xml]$checker_xml=Get-Content $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\$file
     #$checker_href=
     $checker_href='bugfinder_ref#'+$checker_xml.refentry.id
-    $rows_checkers=$table_xml.SelectNodes("//ns:section[@xml:id='bvh7j77']//ns:tbody/ns:row", $ns)
+    $rows_checkers=$table_xml.SelectNodes("//ns:section[@xml:id='mw_72ce59f1-1d23-4be6-8896-6c20cf21583e']//ns:tbody/ns:row", $ns)
    # $checker_href
 
     if($rows_checkers.entry.runtimecheck.href -notcontains $checker_href){
@@ -50,10 +51,9 @@ foreach ($file in $files.name){
     }
 }
 
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-$saveParam = New-Object System.IO.StreamWriter("$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_fix_or_comment_results.xml", $false, $utf8WithoutBom)
-$table_xml.Save($saveParam)
-$saveParam.Close()
+save_noBOM $file_table $table_xml 
+
+
 
 if($additions){
 

@@ -1,5 +1,4 @@
-﻿
-."\\mathworks\Public\Nadjib_Benatmane\scripts\include\start.ps1"
+﻿."H:\xml_script\include\start.ps1"
 
 
 $autosar_module=$doc_center.SelectSingleNode("//ns:module[@xml:id='mw_33eca642-abcc-498c-86a4-aa65d0da2e8f']/ns:module",$ns)

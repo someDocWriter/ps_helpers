@@ -13,7 +13,7 @@ $total=$links.count
 
 $count=0
 
-function P_sib ($node){
+function Previous_sibling ($node){
     $node.previoussibling
     if ($node.previoussibling.nodetype -eq 'Whitespace'){
     
@@ -21,7 +21,7 @@ function P_sib ($node){
     }
    } #Get previous sibling, if it's whitespace, get its previous sibling
 
-function N_sib ($node){
+function Next_sibling ($node){
     $node.nextsibling
     if ($node.nextsibling.nodetype -eq 'Whitespace'){
     
