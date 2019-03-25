@@ -86,41 +86,37 @@ function save_noBOM($path, $xml_object){
 
 }
 
-$mapped_drives = Get-WmiObject -Class Win32_MappedLogicalDisk 
-$root=$mapped_drives.providername -match 'devel\\sbs'
+# Select sandbox to use.
+$roots=p4 clients -u $user
 
-$root=$mapped_drives.name[$mapped_drives.providername.indexof("$root")]
-#Write-host $root
-# W: is the drive I have mapped to \\mathworks\devel\sbs
-# This would be different to for different users.
-$sandboxes=dir $root\21\$user*
-
-if($sandboxes.count -eq 0){
-    Write-Host No sandbox found for $user in $root\21
+if($roots.count -eq 0){
+    write-host No sandbox found for $user
+    write-host Create a sandbox or check that
+    Write-host logged in to perforce
     exit
-    }
+}
 
-if($sandboxes.count -eq 1){
-    $sandbox=$sandboxes
-    }
+$sandboxes=@()
+
+for($i=1; $i -lt $roots.count; $i++){
+    $root=($roots[$i]-split "(root )")[2]
+    $root=($root -split "( 'Created)")[0].trim()
+    $sandboxes+=$root
+}
+if($sandboxes.count -eq 1) {$sandbox=$sandboxes}
 else{
-
     Write-host Enter the number corresponding the sandbox you want to use:`n
-
-    $count=0;
-    while ($count -lt $sandboxes.count){
-        Write-Host ($count+1)"--> "($sandboxes[$count].name)
-        $count++
-        }
-
-    $sandbox=Read-host
-
-    $sandbox=$sandboxes[$sandbox-1]
-
-    write-host You selected $sandbox
+    for($i=1; $i -le $sandboxes.count; $i++){
+        write-host $i --> $sandboxes[$i-1]
+    
     }
-#Set-Variable user $env:USERNAME
-#Set-Variable sandbox_path \\mathworks\devel\sbs\21\$user.sandbox\matlab\doc\src\toolbox
+    $sandbox=Read-host
+    $sandbox=$sandboxes[$sandbox-1]
+}
+
+Write-host You are using sandbox $sandbox
+
+#Import xml namespace
 
 $doc_center= ( Select-Xml -Path $sandbox\matlab\doc\tools\Oxygen\frameworks\tmwbook.framework\templates\tmwbook\Release_Notes_Book.xml -XPath / ).Node
 
@@ -134,3 +130,6 @@ $ns.AddNamespace("version", $doc_center.DocumentElement.version)
 $here=$pwd.path
 
 cd $sandbox
+
+
+
