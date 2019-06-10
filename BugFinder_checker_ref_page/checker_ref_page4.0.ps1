@@ -3,7 +3,7 @@ The user enters the name of a checker, an XML file is created with the name 'che
 as a template. Polyspace catalogs are then parsed to extract information relevant to the checker, which is then entered in the newly created
 file.   #>
 
-.$PSScriptRoot\..\include\start.ps1
+."H:\xml_script\include\start.ps1"
 
 
 
@@ -14,15 +14,15 @@ Set-Variable gui_catalogs \\mathworks\devel\jobarchive\Bpolyspace_core\latest_pa
 # Path for Polyspace catalogs
 Set-Variable catalogs \\mathworks\devel\jobarchive\Bpolyspace_core\latest_pass\matlab\polyspace\src\shared\definitions\catalogs\;
 # Path where you want to save your generated xml
-Set-Variable savepath $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks
-# Path where you want to save your xinclude
-Set-Variable xinclude_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\internal
-# Path to list of CERT rules URL:
-Set-Variable CERT_rule_url \\mathworks\Public\Nadjib_Benatmane\scripts\BugFinder_checker\CERT_rules_url.txt
-# Path to list of CERT recommendationss URL:
-Set-Variable CERT_recommendation_url \\mathworks\Public\Nadjib_Benatmane\scripts\BugFinder_checker\CERT_recommendations_url.txt
-# Path to list of CERT rules URL:
-Set-Variable CERT_CPP_rule_url \\mathworks\Public\Nadjib_Benatmane\scripts\BugFinder_checker\CERT_CPP_rules_url.txt
+Set-Variable savepath $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder
+# # Path where you want to save your xinclude
+# Set-Variable xinclude_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\internal
+# # Path to list of CERT rules URL:
+# Set-Variable CERT_rule_url \\mathworks\Public\Nadjib_Benatmane\scripts\BugFinder_checker\CERT_rules_url.txt
+# # Path to list of CERT recommendationss URL:
+# Set-Variable CERT_recommendation_url \\mathworks\Public\Nadjib_Benatmane\scripts\BugFinder_checker\CERT_recommendations_url.txt
+# # Path to list of CERT rules URL:
+# Set-Variable CERT_CPP_rule_url \\mathworks\Public\Nadjib_Benatmane\scripts\BugFinder_checker\CERT_CPP_rules_url.txt
 
 
 #Create xml objects for different polyspace catalogs
@@ -48,7 +48,7 @@ while($defect_book.SelectSingleNode("//check[@id='$checker_name']").id.Length -e
     if ($checker_name -eq "quit") {
     exit
     }
-    }
+}
 
  $checker_name=$checker_name.tolower()     
 # Create template and save it to specified path with name 'check_checkername.xml'if file doesn't already exist
@@ -87,47 +87,51 @@ if (-Not (Test-Path $savepath\check_$checker_name.xml)){
     $anchor.Attributes.Append($checker_xml.CreateAttribute("xml:id")) | Out-Null
     $anchor.id=$checker_name.tolower();
     $checker_xml.refentry.info.AppendChild($anchor) | Out-Null
+
+    $fix_anchor=$anchor.clone()
+    $fix_anchor.id=$fix_anchor.id+"_fix_section";
+    $risk.appendchild($fix_anchor) | out-null
 #convert examples section to xinclude
-    $examples=$checker_xml.selectsinglenode("//ns:refsect1[ns:title[text()='Examples']]", $ns)
+    # $examples=$checker_xml.selectsinglenode("//ns:refsect1[ns:title[text()='Examples']]", $ns)
 
-    [xml]$doc=New-Object System.Xml.XmlDocument
-    $declaration=$doc.CreateXmlDeclaration("1.0","UTF-8",$null)
-    $doc.AppendChild($declaration) | Out-Null
+    # [xml]$doc=New-Object System.Xml.XmlDocument
+    # $declaration=$doc.CreateXmlDeclaration("1.0","UTF-8",$null)
+    # $doc.AppendChild($declaration) | Out-Null
         
     
-    $refsect1=new_elem "refsect1" $doc
+    # $refsect1=new_elem "refsect1" $doc
 
-    $refsect1.SetAttribute('xmlns:xi',$doc_center.DocumentElement.xi)
-    $refsect1.SetAttribute('xmlns:xlink',$doc_center.DocumentElement.xlink)
-    $refsect1.SetAttribute('xmlns:mw',$doc_center.DocumentElement.mw)
-    $refsect1.SetAttribute('version',$doc_center.DocumentElement.version)
-    $refsect1.SetAttribute('role','examples')
+    # $refsect1.SetAttribute('xmlns:xi',$doc_center.DocumentElement.xi)
+    # $refsect1.SetAttribute('xmlns:xlink',$doc_center.DocumentElement.xlink)
+    # $refsect1.SetAttribute('xmlns:mw',$doc_center.DocumentElement.mw)
+    # $refsect1.SetAttribute('version',$doc_center.DocumentElement.version)
+    # $refsect1.SetAttribute('role','examples')
 
-    $refsect1.innerxml=$examples.innerxml
+    # $refsect1.innerxml=$examples.innerxml
         
-    $doc.AppendChild($refsect1) | Out-Null
+    # $doc.AppendChild($refsect1) | Out-Null
     
-    save_noBOM $xinclude_path\$checker_name.xml $doc
+    # save_noBOM $xinclude_path\$checker_name.xml $doc
 
-    $xinclude=new_elem 'xi:include' $checker_xml
+    # $xinclude=new_elem 'xi:include' $checker_xml
                 
-    $xinclude.SetAttribute('xmlns:xi',$doc_center.DocumentElement.xi)
-    $xinclude_path="../../../shareddoc/polyspace/ref/internal/$checker_name.xml"
-    $xinclude.href=$xinclude_path
+    # $xinclude.SetAttribute('xmlns:xi',$doc_center.DocumentElement.xi)
+    # $xinclude_path="../../../shareddoc/polyspace/ref/internal/$checker_name.xml"
+    # $xinclude.href=$xinclude_path
 
-    $fallback=new_elem 'xi:fallback' $checker_xml
-    $fallback.AppendChild($checker_xml.CreateComment("Fallback for $xinclude_path")) | Out-Null
+    # $fallback=new_elem 'xi:fallback' $checker_xml
+    # $fallback.AppendChild($checker_xml.CreateComment("Fallback for $xinclude_path")) | Out-Null
 
-    $xinclude.AppendChild($fallback) | out-null
+    # $xinclude.AppendChild($fallback) | out-null
 
-    $examples.parentnode.InsertBefore($xinclude, $examples)
-    $examples.ParentNode.RemoveChild($examples)
+    # $examples.parentnode.InsertBefore($xinclude, $examples)
+    # $examples.ParentNode.RemoveChild($examples)
 
 
     $del=$checker_xml.SelectSingleNode("//ns:refsect1[@role='checkdiagnosis']", $ns)
     $del.ParentNode.RemoveChild($del) | out-null
-    }
-else{
+}
+else {
     Write-Host "A file with the name check_$checker_name.xml already exist in $savepath. Move file or rename it, then try again"
     exit
 };
@@ -175,7 +179,7 @@ $checker_xml.refentry.insertbefore($comment, $checker_xml.refentry.refnamediv) |
 ##########################################
 
 #get checker element group from catalog
-$group=$check.parentnode.id
+$group=$check.parentnode.name
 #format checker group to remove underscores and capitalize first letter
 $group=(Get-Culture).textinfo.ToTitleCase("$group".tolower());
 $group=$group.replace("_", " ").replace("Defects", "");
@@ -218,16 +222,27 @@ $member[3].AppendChild($command) | Out-Null # .CreateElement('literal', "http://
 ##########################################
 $membercopy=new_elem 'member' $checker_xml
 
-$impact_link=new_elem 'link' $checker_xml #.CreateElement('link',"http://docbook.org/ns/docbook")
-$impact_link.Attributes.Append($checker_xml.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
-$impact_link.role="http://docbook.org/xlink/role/olink";  
-$impact_link.innertext="Impact:"
-$impact_link.href="bugfinder_ug#buv35mh";
+$impact_link_bf=new_elem 'link' $checker_xml #.CreateElement('link',"http://docbook.org/ns/docbook")
+$impact_link_bf.Attributes.Append($checker_xml.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
+$impact_link_bf.Attributes.Append($checker_xml.CreateAttribute('shareproduct')) | Out-Null 
+$impact_link_bf.role="http://docbook.org/xlink/role/olink";
+$impact_link_bf.shareproduct="bugfinder";  
+$impact_link_bf.innertext="Impact:"
+$impact_link_bf.href="bugfinder_ug#buv35mh";
+
+$impact_link_bf_access=new_elem 'link' $checker_xml #.CreateElement('link',"http://docbook.org/ns/docbook")
+$impact_link_bf_access.Attributes.Append($checker_xml.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
+$impact_link_bf_access.Attributes.Append($checker_xml.CreateAttribute('shareproduct')) | Out-Null 
+$impact_link_bf_access.role="http://docbook.org/xlink/role/olink";
+$impact_link_bf_access.shareproduct="polyspace_bug_finder_access";  
+$impact_link_bf_access.innertext="Impact:"
+$impact_link_bf_access.href="polyspace_bug_finder_access_ug#mw_1ea8794c-10dc-4bdb-99b2-9f7e27171812";
 
 $emphasis=new_elem 'emphasis' $checker_xml
 $emphasis.Attributes.Append($checker_xml.CreateAttribute('role')) | Out-Null
 $emphasis.role='bold'
-$emphasis.appendchild($impact_link) | Out-Null
+$emphasis.appendchild($impact_link_bf) | Out-Null
+$emphasis.appendchild($impact_link_bf_access) | Out-Null
 
 $membercopy.AppendChild($emphasis) | Out-Null
 
@@ -284,138 +299,18 @@ if ($mapped_cwe.id.count -ne 0){
     }
 
 ##########################################
-#put in CERT C ID section if there are 
-#corresponding Cert C rules
+# insert link to -checkers option conditionalized
+# for bugfinder
 ##########################################
 
-$mapped_cert=$cert_book.selectnodes("//mapping[contains(@ids, '$checker_name')]").parentnode
-if ($mapped_cert.id.count -ne 0){
+$refsgroup=$checker_xml.SelectSingleNode("//ns:refsgroup", $ns);
+$analysisopt=new_elem 'analysisopt' $checker_xml
+$analysisopt.attributes.append($checker_xml.createattribute('shareproduct')) | Out-Null
+$analysisopt.shareproduct='bugfinder';
+$analysisopt.href='bugfinder_ref#bt1ipbm-1';
+$analysisopt.innertext="Find defects (-checkers)"
 
-    $rule=Get-Content $CERT_rule_url
-    $recommendation=Get-Content $CERT_recommendation_url
-
-    $membercopy=new_elem 'member' $checker_xml
-    $emphasis=new_elem 'emphasis' $checker_xml
-    $emphasis.Attributes.Append($checker_xml.CreateAttribute('role'))
-    $emphasis.role='bold'
-    $emphasis.InnerText="CERT C ID:"
-    $membercopy.AppendChild($emphasis) | Out-Null
-    $membercopy.AppendChild($checker_xml.CreateTextNode(" ")) | Out-Null
-   
-    foreach($mapped_cert_checks in $mapped_cert){
-    
-        foreach($mapped_cert_check in $mapped_cert_checks.mapping.ids.split(" ").trim()){
-        
-            if($mapped_cert_check -eq $checker_name){
-            
-                $link_cert=new_elem 'link' $checker_xml
-                $cert_rule=$mapped_cert_checks.id
-                $link_cert.innertext="$cert_rule"
-                if($mapped_cert_checks.parentnode.type -eq 'Rules'){ $href=$rule[$rule.IndexOf($cert_rule)+1] }
-                else{ $href=$recommendation[$recommendation.IndexOf($CERT_rule)+1]  }
-                $link_cert.href="$href"
-                
-                $membercopy.AppendChild($link_cert) | Out-Null
-                if(($mapped_cert.id.IndexOf($mapped_cert_checks.id)) -ne ($mapped_cert.id.count-1)){
-                
-                    $membercopy.AppendChild($checker_xml.CreateTextNode(", ")) | Out-Null
-                }    
-                
-            }
-        
-        }
-    }
-  
-    $member.parentnode.appendchild($membercopy) | Out-Null
-    
-    }
-
-##########################################
-#put in CERT CPP ID section if there are 
-#corresponding Cert C rules
-##########################################
-
-$mapped_cert_cpp=$cert_cpp_book.selectnodes("//mapping[contains(@ids, '$checker_name')]").parentnode
-if ($mapped_cert_cpp.id.count -ne 0){
-
-    $rule_cpp=Get-Content $CERT_CPP_rule_url
-    #$recommendation_cpp=Get-Content $CERT_CPP_recommendation_url
-
-    $membercopy=new_elem 'member' $checker_xml
-    $emphasis=new_elem 'emphasis' $checker_xml
-    $emphasis.Attributes.Append($checker_xml.CreateAttribute('role'))
-    $emphasis.role='bold'
-    $emphasis.InnerText="CERT C++ ID:"
-    $membercopy.AppendChild($emphasis) | Out-Null
-    $membercopy.AppendChild($checker_xml.CreateTextNode(" ")) | Out-Null
-   
-    foreach($mapped_cert_cpp_checks in $mapped_cert_cpp){
-    
-        foreach($mapped_cert_cpp_check in $mapped_cert_cpp_checks.mapping.ids.split(" ").trim()){
-        
-            if($mapped_cert_cpp_check -eq $checker_name){
-            
-                $link_cert_cpp=new_elem 'link' $checker_xml
-                $cert_cpp_rule=$mapped_cert_cpp_checks.id
-                $link_cert_cpp.innertext="$cert_cpp_rule"
-                $href_cpp=$rule_cpp[$rule_cpp.IndexOf($cert_cpp_rule)+1] 
-                
-                $link_cert_cpp.href="$href_cpp"
-                
-                $membercopy.AppendChild($link_cert_cpp) | Out-Null
-                if(($mapped_cert_cpp.id.IndexOf($mapped_cert_cpp_checks.id)) -ne ($mapped_cert_cpp.id.count-1)){
-                
-                    $membercopy.AppendChild($checker_xml.CreateTextNode(", ")) | Out-Null
-                }    
-                
-            }
-        
-        }
-    }
-  
-    $member.parentnode.appendchild($membercopy) | Out-Null
-    
-    }
-
-##########################################
-#put in ISO/IEC section if there are 
-#corresponding ISO rules
-##########################################
-
-$mapped_iso=$iso_book.selectnodes("//mapping[contains(@ids, '$checker_name')]").parentnode
-if ($mapped_iso.id.count -ne 0){
-
-    $membercopy=new_elem 'member' $checker_xml
-    $emphasis=new_elem 'emphasis' $checker_xml
-    $emphasis.Attributes.Append($checker_xml.CreateAttribute('role'))
-    $emphasis.role='bold'
-    $emphasis.InnerText="ISO/IEC TS 17961 ID:"
-    $membercopy.AppendChild($emphasis) | Out-Null
-    $membercopy.AppendChild($checker_xml.CreateTextNode(" ")) | Out-Null
-
-    foreach($mapped_iso_checks in $mapped_iso){
-    
-        foreach($mapped_iso_check in $mapped_iso_checks.mapping.ids.split(" ").trim()){
-        
-            if($mapped_iso_check -eq $checker_name){
-            
-                $literal=new_elem 'literal' $checker_xml
-                $literal.innertext=$mapped_iso_checks.id
-
-                $membercopy.AppendChild($literal) | Out-Null
-                if(($mapped_iso.id.IndexOf($mapped_iso_checks.id)) -ne ($mapped_iso.id.count-1)){
-                
-                    $membercopy.AppendChild($checker_xml.CreateTextNode(", ")) |Out-Null
-                } 
-            }
-        
-        }
-    
-    }
-    $member.parentnode.appendchild($membercopy)  
-}
-
-
+$refsgroup.AppendChild($analysisopt) | out-null
 ##########################################
 # Insert links to the following topics at 
 # the bottom of the page;
@@ -426,23 +321,36 @@ Address Polyspace Results Through Bug Fixes or Comments
 ##########################################
 
 
-$link_ids=@("bugfinder_ug#mw_020368fa-ea24-44c9-8b5d-77d3f5054446", "bugfinder_ug#mw_d4959023-d25e-430d-ac42-205965896719")
+$link_ids_bf=@("bugfinder_ug#mw_020368fa-ea24-44c9-8b5d-77d3f5054446", "bugfinder_ug#mw_d4959023-d25e-430d-ac42-205965896719")
+$link_ids_bf_access=@("polyspace_bug_finder_access_ug#mw_09d680ac-a9e6-44fd-9f4a-ae36e6c0fa21", "polyspace_bug_finder_access_ug#mw_b47a0325-1f35-40ab-ae10-ed6713572ce2")
 
 $conceptsgroup=$checker_xml.SelectSingleNode("//ns:conceptsgroup", $ns)
 if($conceptsgroup.name.Length -ne 0){
     
-    foreach($link_id in $link_ids){
+    foreach($link_id in $link_ids_bf){
         
         $perm_link=new_elem 'link' $checker_xml 
         $perm_link.Attributes.Append($checker_xml.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
-        $perm_link.role="http://docbook.org/xlink/role/olink";  
+        $perm_link.role="http://docbook.org/xlink/role/olink";
+        $perm_link.Attributes.Append($checker_xml.createattribute('shareproduct')) | Out-Null
+        $perm_link.shareproduct="bugfinder"  
         $perm_link.href="$link_id";
 
         $conceptsgroup.AppendChild($perm_link) | Out-Null
-        
-    
+            
     }
-    
+    foreach($link_id in $link_ids_bf_access){
+        
+        $perm_link=new_elem 'link' $checker_xml 
+        $perm_link.Attributes.Append($checker_xml.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
+        $perm_link.role="http://docbook.org/xlink/role/olink";
+        $perm_link.Attributes.Append($checker_xml.createattribute('shareproduct')) | Out-Null
+        $perm_link.shareproduct="polyspace_bug_finder_access"  
+        $perm_link.href="$link_id";
+
+        $conceptsgroup.AppendChild($perm_link) | Out-Null
+            
+    }    
 
 }
 
@@ -450,6 +358,7 @@ if($conceptsgroup.name.Length -ne 0){
 
 $checker_name=$checker_name.ToLower()
 save_noBOM $savepath\check_$checker_name.xml $checker_xml
+p4 add $savepath\check_$checker_name.xml
 
    <# $checker_name=$checker_name.ToLower()
     $utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
