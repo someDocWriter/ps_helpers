@@ -11,7 +11,7 @@ Set-Variable CERT_recommendation_url \\mathworks\Public\Nadjib_Benatmane\scripts
 [hashtable]$category_num=@{};
 $category_num["Preprocessor (PRE)"]="01. Preprocessor (PRE)";
 $category_num["Declarations and Initialization (DCL)"]="02. Declarations and Initialization (DCL)";
-$category_num["Expressions (EXP)"]="03. Expressions (EXP))";
+$category_num["Expressions (EXP)"]="03. Expressions (EXP)";
 $category_num["Integers (INT)"]="04. Integers (INT)";
 $category_num["Floating Point (FLP)"]="05. Floating Point (FLP)";
 $category_num["Arrays (ARR)"]="06. Arrays (ARR)";

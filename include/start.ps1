@@ -66,15 +66,20 @@ function Next_sibling ($node){
     } #Get next sibling, if it's whitespace, get its next sibling
 
 function list_sort($list, $new_entry){
-                                $sorted_list=@()
-                            
-                                foreach ($text in $list){$sorted_list+=$text}
-                                $sorted_list+=$new_entry
-                                $sorted_list= $sorted_list | sort { $_.substring(0) }
-                                $index=$sorted_list.indexof($new_entry)
-                               
-                                return $index
-                             }
+    $sorted_list=@()
+
+    foreach ($text in $list){$sorted_list+=$text}
+    $sorted_list+=$new_entry
+    $sorted_list= $sorted_list | Sort-Object { $_.substring(0) }
+    $index=$sorted_list.indexof($new_entry)
+    
+    return $index
+    }
+function progress_bar($current, $total){
+    [int]$percent=($current/$total)*100;
+    Write-Progress -Activity "foobar" -Status "Progres: $percent%" -PercentComplete $percent
+    return $current+=1;
+}
 
 function save_noBOM($path, $xml_object){
 
@@ -87,8 +92,12 @@ function save_noBOM($path, $xml_object){
 }
 
 # Select sandbox to use.
-$roots=p4 clients -u $user
 
+#(cmd /c "p4 clients -u $user >> C:\Windows\Temp\temp.txt") | out-null
+#$roots=get-content C:\Windows\Temp\temp.txt
+#rm C:\Windows\Temp\temp.txt
+
+$roots=(p4 clients -u $user)
 if($roots.count -eq 0){
     write-host No sandbox found for $user
     write-host Create a sandbox or check that
@@ -114,6 +123,7 @@ else{
     $sandbox=$sandboxes[$sandbox-1]
 }
 
+$sandbox=[string]$sandbox
 Write-host You are using sandbox $sandbox
 
 #Import xml namespace
@@ -129,7 +139,7 @@ $ns.AddNamespace("version", $doc_center.DocumentElement.version)
 
 $here=$pwd.path
 
-cd $sandbox
+Set-Location $sandbox
 
 
 

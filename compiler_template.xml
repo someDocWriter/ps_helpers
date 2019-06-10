@@ -17,14 +17,22 @@
     <refsect1 role="description">
         <title>Description</title>
         <para>Specify <guidropdown><replaceable>compiler_cmd</replaceable></guidropdown> for the
-                <link xlink:role="http://docbook.org/xlink/role/olink"
-                xlink:href="bugfinder_ref#brj7vi6-55" role="Compiler (-compiler)"
-                shareproduct="bugfinder"/><link xlink:role="http://docbook.org/xlink/role/olink"
-                xlink:href="codeprover_ref#brj7vi6-55" role="Compiler (-compiler)"
-                shareproduct="codeprover"/> option if you compile your code with a
-                <replaceable>compiler_ui</replaceable> compiler. By specifying your compiler, you
-            can avoid compilation errors from syntax that is not part of the Standard but comes from
-            language extensions.</para>
+                <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="bugfinder_ref#brj7vi6-55" shareproduct="bugfinder">Compiler
+                (-compiler)</analysisopt><analysisopt
+                xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="codeprover_ref#brj7vi6-55" shareproduct="codeprover">Compiler
+                (-compiler)</analysisopt><analysisopt
+                xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_bug_finder_server_ref#brj7vi6-55"
+                shareproduct="polyspace_bug_finder_server">Compiler
+                (-compiler)</analysisopt><analysisopt
+                xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_code_prover_server_ref#brj7vi6-55"
+                shareproduct="polyspace_code_prover_server">Compiler (-compiler)</analysisopt>
+            option if you compile your code with a <replaceable>compiler_ui</replaceable> compiler.
+            By specifying your compiler, you can avoid compilation errors from syntax that is not
+            part of the Standard but comes from language extensions.</para>
         <para>Then, specify your target processor type. If you select
                     <guidropdown><replaceable>compiler_cmd</replaceable></guidropdown> for
                 <guilabel>Compiler</guilabel>, in the user interface, you see only the processors
@@ -37,7 +45,12 @@
                 xlink:href="bugfinder_ug#mw_71b04074-f240-4de3-a642-6451dd1162c6"
                 shareproduct="bugfinder"/><link xlink:role="http://docbook.org/xlink/role/olink"
                 xlink:href="codeprover_ug#mw_71b04074-f240-4de3-a642-6451dd1162c6"
-                shareproduct="codeprover"/>.</para>
+                shareproduct="codeprover"/><link xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_bug_finder_server_ug#mw_71b04074-f240-4de3-a642-6451dd1162c6"
+                shareproduct="polyspace_bug_finder_server"/><link
+                xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_code_prover_server_ug#mw_71b04074-f240-4de3-a642-6451dd1162c6"
+                shareproduct="polyspace_code_prover_server"/>.</para>
     </refsect1>
     <refsect1>
         <title>Settings</title>
@@ -101,7 +114,7 @@
                 </tgroup>
             </informaltable></para>
         <para presentation="printvendor;pdf">To see the default sizes in bits for the fundamental
-            types that the targets use, see the contextual help.</para>
+            types that the targets use, see the online documentation.</para>
     </refsect1>
     <refsect1>
         <title>Tips</title>
@@ -116,35 +129,74 @@
                 <literal><replaceable>list_of_targets</replaceable></literal></member>
             <member><emphasis role="bold">Default:</emphasis>
                 <literal><replaceable>default_target</replaceable></literal></member>
-            <member shareproduct="bugfinder"><emphasis role="bold">Example:</emphasis>
-                <literal>polyspace-bug-finder-nodesktop -compiler
+            <member><emphasis role="bold">Example (Bug Finder):</emphasis>
+                <literal>polyspace-bug-finder -compiler <replaceable>compiler_cmd</replaceable>
+                    -target <replaceable>last_target</replaceable></literal></member>
+            <member><emphasis role="bold">Example (Code Prover):</emphasis>
+                <literal>polyspace-code-prover -compiler <replaceable>compiler_cmd</replaceable>
+                    -target <replaceable>last_target</replaceable></literal></member>
+            <member><emphasis role="bold">Example (Bug Finder Server):</emphasis>
+                <literal>polyspace-bug-finder-server -compiler
                         <replaceable>compiler_cmd</replaceable> -target
                         <replaceable>last_target</replaceable></literal></member>
-            <member shareproduct="codeprover"><emphasis role="bold">Example:</emphasis>
-                <literal>polyspace-code-prover-nodesktop -compiler
+            <member><emphasis role="bold">Example (Code Prover Server):</emphasis>
+                <literal>polyspace-code-prover-server -compiler
                         <replaceable>compiler_cmd</replaceable> -target
                         <replaceable>last_target</replaceable></literal></member>
         </simplelist>
     </refsect1>
     <relatedlinks>
         <refsgroup>
-            <link xlink:role="http://docbook.org/xlink/role/olink"
-                xlink:href="bugfinder_ref#brj7vi6-55" shareproduct="bugfinder"/>
-            <link xlink:role="http://docbook.org/xlink/role/olink"
-                xlink:href="codeprover_ref#brj7vi6-55" role="Compiler (-compiler)"
-                shareproduct="codeprover"/>
-            <link xlink:role="http://docbook.org/xlink/role/olink"
-                xlink:href="bugfinder_ref#brj7vi6-17" role="Target processor type (-target)"
-                shareproduct="bugfinder"/>
-            <link xlink:role="http://docbook.org/xlink/role/olink"
-                xlink:href="codeprover_ref#brj7vi6-17" role="Target processor type (-target)"
-                shareproduct="codeprover"/>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="bugfinder_ref#brj7vi6-55" shareproduct="bugfinder">Compiler
+                (-compiler)</analysisopt>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="codeprover_ref#brj7vi6-55" shareproduct="codeprover">Compiler
+                (-compiler)</analysisopt>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_bug_finder_server_ref#brj7vi6-55"
+                shareproduct="polyspace_bug_finder_server">Compiler (-compiler)</analysisopt>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_code_prover_server_ref#brj7vi6-55"
+                shareproduct="polyspace_code_prover_server">Compiler (-compiler)</analysisopt>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="bugfinder_ref#brj7vi6-17" shareproduct="bugfinder">Target processor type
+                (-target)</analysisopt>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="codeprover_ref#brj7vi6-17" shareproduct="codeprover">Target processor
+                type (-target)</analysisopt>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_bug_finder_server_ref#brj7vi6-17"
+                shareproduct="polyspace_bug_finder_server">Target processor type
+                (-target)</analysisopt>
+            <analysisopt xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_code_prover_server_ref#brj7vi6-17"
+                shareproduct="polyspace_code_prover_server">Target processor type
+                (-target)</analysisopt>
         </refsgroup>
         <tasksgroup>
+            <link xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="bugfinder_ug#mw_4f0ff8f7-96d0-42ad-b9db-7e785ca87bef"
+                shareproduct="bugfinder"/>
+            <link xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="codeprover_ug#mw_4f0ff8f7-96d0-42ad-b9db-7e785ca87bef"
+                shareproduct="codeprover"/>
+            <link xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_bug_finder_server_ug#mw_3539451e-203f-4b6d-af3f-9768849cf6c4"
+                shareproduct="polyspace_bug_finder_server"/>
+            <link xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_code_prover_server_ug#mw_3539451e-203f-4b6d-af3f-9768849cf6c4"
+                shareproduct="polyspace_code_prover_server"/>
             <link xlink:role="http://docbook.org/xlink/role/olink" xlink:href="bugfinder_ug#bvdhgy7"
                 shareproduct="bugfinder"/>
             <link xlink:role="http://docbook.org/xlink/role/olink"
                 xlink:href="codeprover_ug#bvdhgy7" shareproduct="codeprover"/>
+            <link xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_bug_finder_server_ug#bvdhgy7"
+                shareproduct="polyspace_bug_finder_server"/>
+            <link xlink:role="http://docbook.org/xlink/role/olink"
+                xlink:href="polyspace_code_prover_server_ug#bvdhgy7"
+                shareproduct="polyspace_code_prover_server"/>
         </tasksgroup>
     </relatedlinks>
 </refentry>

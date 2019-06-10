@@ -8,7 +8,7 @@ If there are results, you are then asked to specify a destination folder.
 All the files pointed to by the imagedata filref are moved to the destination 
 using perfoce commands and the the fileref attribute is updated accordingly.
 #>
-."\\mathworks\Public\Nadjib_Benatmane\scripts\include\start.ps1"
+."H:\xml_script\include\start.ps1"
 
 $path_to_parse=Read-Host -prompt "Enter path of file to parse relative to $sandbox\`n"
 Write-host `n
@@ -16,7 +16,7 @@ $path_to_parse=$path_to_parse.replace("\\","\").trim()
 
 $xml_to_parse= ( Select-Xml -Path $sandbox\$path_to_parse -XPath / ).Node;
 
-$imagedatas=$xml_to_parse.SelectNodes("//ns:imagedata[contains(@fileref,'bugfinder')]", $ns)
+$imagedatas=$xml_to_parse.SelectNodes("//ns:imagedata[contains(@fileref,'codeprover')]", $ns)
 if(-not($imagedatas.count)) {Write-host No files found.; return}
 p4 edit $sandbox\$path_to_parse
 Write-host Found $imagedatas.count matching files

@@ -1,4 +1,4 @@
-﻿."\\mathworks\Public\Nadjib_Benatmane\scripts\include\start.ps1"
+﻿."H:\xml_script\include\start.ps1"
 $user=$env:USERNAME
 
 
@@ -247,5 +247,5 @@ $uuid="mw_"+$uuid
 $template_xml.refentry.SetAttribute("xml:id","$uuid")
 
 
-save_noBOM $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\analysis_options\target_compiler_target_processor_type_$compiler_cmd.xml $template_xml
-p4 add -d -c default $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\analysis_options\target_compiler_target_processor_type_$compiler_cmd.xml
+save_noBOM $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\analysis_options\options\target_compiler_target_processor_type_$compiler_cmd.xml $template_xml
+p4 add -d -c default $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\analysis_options\options\target_compiler_target_processor_type_$compiler_cmd.xml
