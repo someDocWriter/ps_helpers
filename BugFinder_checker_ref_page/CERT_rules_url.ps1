@@ -3,7 +3,7 @@
 
 $PSEmailServer='mail.mathworks.com'
 
-Set-Variable savepath \\mathworks\Public\Nadjib_Benatmane\scripts
+Set-Variable savepath C:\users\nbenatma\Desktop
 
 Set-variable rootdir https://wiki.sei.cmu.edu #https://www.securecoding.cert.org
 $web=Invoke-WebRequest $rootdir/confluence/display/c/2+Rules
@@ -30,10 +30,13 @@ foreach ($cert_address in $Cert_addresses){
         $end=$html.innerHTML.indexof('"', $start)
         $length=$end-$start
 
-        #$html.substring($start, $length)
+        $html.substring($start, $length)
         $short=$rootdir+($html.innerHTML.substring($start, $length))
         $short=(Invoke-WebRequest $short).Allelements | where rel -eq "shortlink"
-        $rule_name >> $savepath\CERT_rules_url.txt
+        $rule_name >> $savepath\CERT_rules_url1.txt
         $short.href >> $savepath\CERT_rules_url.txt
         }
       }
+
+
+cd

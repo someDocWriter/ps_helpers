@@ -3,7 +3,7 @@
 
 $PSEmailServer='mail.mathworks.com'
 
-Set-Variable savepath \\mathworks\Public\Nadjib_Benatmane\scripts
+Set-Variable savepath C:\users\nbenatma\Desktop
 
 Set-variable rootdir https://cwe.mitre.org/data/definitions #https://www.securecoding.cert.org
 $web1=Invoke-WebRequest $rootdir/658.html

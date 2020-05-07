@@ -1,4 +1,4 @@
-﻿."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+﻿."H:\xml_script\include\start.ps1"
 
 $file_path="$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\coding_rules"
 
@@ -29,7 +29,7 @@ foreach($file in ($files.name |sort )){
 }
 
 
-
+p4 edit $file_path\ch_autosar_cpp_14.xml
 save_noBOM $file_path\ch_autosar_cpp_14.xml $autosar_chapter
 
 

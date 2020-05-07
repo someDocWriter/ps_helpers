@@ -1,5 +1,4 @@
-﻿
-."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+﻿."H:\xml_script\include\start.ps1"
 
 
 # Path for checker ref page template
@@ -18,19 +17,19 @@ if(-not(Test-Path $savepath)  ) {mkdir $savepath};
 
 
 
-$checks=$autosar_catalog.SelectNodes("//check")
+$checks=$autosar_catalog.SelectNodes("//check[@implemented='true']")
 
 foreach($check in $checks){
 
 
-    $autosar_family=$check.parentnode.family.replace("_", " ")
+    $autosar_family=$check.parentnode.name.replace("_", " ")
     $autosar_family=(Get-Culture).textinfo.ToTitleCase("$autosar_family".tolower());
     $autosar_id=$check.id
 
     $test_id=("autosar_cpp14_$autosar_id").tolower()
     if(Test-Path $savepath\$test_id.xml) {continue;}
     
-    $autosar_title="Autosar C++ 14 Rule $autosar_id"
+    $autosar_title="AUTOSAR C++ 14 Rule $autosar_id"
     $autosar_description=$check.description
 
     $autosar_xml= ( Select-Xml -Path $template\Reference_page-Other.xml -XPath / ).Node;
@@ -41,7 +40,15 @@ foreach($check in $checks){
     $uuid="mw_"+$uuid
     $autosar_xml.refentry.id="$uuid"
 
-    $autosar_xml.refentry.info.releaseinfo.introduced="R2019a"
+    if ([int](date +%m) -le 1) {
+        $release='R'+(date +%Y)+'a' 
+    }
+    Elseif (([int](date +%m) -gt 1) -and ([int](date +%m) -lt 8)){
+        $release='R'+(date +%Y)+'b'
+    }
+    Else {$release='R'+((date +%Y)-(-1))+'a'}
+
+    $autosar_xml.refentry.info.releaseinfo.introduced=$release
 
     $refsynopsisdiv=$autosar_xml.SelectSingleNode("//ns:refsynopsisdiv",$ns)
     $refsynopsisdiv.ParentNode.RemoveChild($refsynopsisdiv) | Out-Null
@@ -87,18 +94,7 @@ foreach($check in $checks){
     $refpurpose=$autosar_xml.SelectSingleNode("//ns:refpurpose",$ns)
     $refpurpose.InnerText="$autosar_description"
 
-     if(($check.mapping) -and ($check.mapping.ids -match "JSF")){
-        $count=0
-        foreach($jsf_map in $check.mapping.ids.split(" ")){
-            $count+=1
-            if($count -gt 1){ write-host check $savepath\$autosar_id.xml}
-
-            $jsf_map=$jsf_map.tolower().trim()
-            $jsf_id=$jsf_map.replace("jsf_cpp_","")
-            
-            $row=$jsf_table.SelectSingleNode("//ns:section[@xml:id='bru7_x0-3']//ns:tbody//ns:row[./ns:entry[text()='$jsf_id']]",$ns)
-           
-            $refsect1_to_insert.setattribute('role','description')
+     $refsect1_to_insert.setattribute('role','description')
             $refsect1_to_insert.title="Description"
 
             $refsect2_rule_def=new_elem 'refsect2' $autosar_xml
@@ -112,6 +108,19 @@ foreach($check in $checks){
             $refsect2_rule_def.appendchild($title_rule_def) | out-null
             $refsect2_rule_def.appendchild($para_rule_def) | out-null
             $refsect1_to_insert.AppendChild($refsect2_rule_def) |Out-Null
+
+     if(($check.mapping) -and ($check.mapping.ids -match "JSF")){
+        $count=0
+        foreach($jsf_map in $check.mapping.ids.split(" ")){
+            $count+=1
+            if($count -gt 1){ write-host check $savepath\$autosar_id.xml}
+
+            $jsf_map=$jsf_map.tolower().trim()
+            $jsf_id=$jsf_map.replace("jsf_cpp_","")
+            
+            $row=$jsf_table.SelectSingleNode("//ns:section[@xml:id='bru7_x0-3']//ns:tbody//ns:row[./ns:entry[text()='$jsf_id']]",$ns)
+           
+           
 
             #test to see if content of <entry> tag is empty
             #If its type is 'String' it's empty if length is zero
@@ -154,7 +163,11 @@ foreach($check in $checks){
             
         }
 
-        
+       
+     
+     }
+
+      
         $emphasis=new_elem 'emphasis' $autosar_xml
         $emphasis.SetAttribute('role','bold')
         $emphasis.InnerText='Group:'
@@ -187,7 +200,7 @@ foreach($check in $checks){
         $refsect1_to_insert.InnerXml+="$troubleshooting"
         
 
-        $autosar_id=$autosar_id.tolower()
+        $autosar_id=$autosar_id.tolower().replace("-","_")
         $autosar_id="autosar_cpp14_$autosar_id"
 
         $anchor=new_elem 'anchor' $autosar_xml
@@ -196,8 +209,6 @@ foreach($check in $checks){
 
         save_noBOM $savepath\$autosar_id.xml $autosar_xml
         p4 add -d -c default $savepath\$autosar_id.xml 
-     
-     }
 
 
 

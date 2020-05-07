@@ -21,23 +21,35 @@ $chapter=get_xml $chapter_path
 
 
 $files=( dir $file_path\*.xml)
-Set-Location $chapter_directory
-$relative_path=Resolve-Path -path $file_path -relative
+<#
+$files=@()
+foreach($file1 in $files1){
+    [xml]$xml=get-content $file1
+    $text=$xml.selectsinglenode("//ns:emphasis[text()='Group:']", $ns).NextSibling.InnerText.trim().tolower()
+    if($text -eq 'cryptography'){
+        $files+=$file1
+    }
+
+}#>
+
+cd $chapter_directory
+$relative_path=relativepath $chapter_directory $file_path
 $relative_path=$relative_path.replace("\","/")
+#$relative_path="./"+$relative_path
 $list=@()
 $arr=@{}
-foreach($file in $files.name) {
-    [xml]$xml=get-content $relative_path\$file
+foreach($file in $files) {
+    [xml]$xml=get-content $file
     $refname=$xml.refentry.refnamediv.refname.trim()
-    $arr["$refname"]="$relative_path/$file"
+    $arr["$refname"]="$relative_path"+$file.name
 }
-foreach($file in $files.name){
-    
-   if(-not($chapter.SelectSingleNode("//xi:include[contains(@href,'/$file')]",$ns))){
+foreach($file in $files){
+    $filename=$file.name
+   if(-not($chapter.SelectSingleNode("//xi:include[contains(@href,'/$filename')]",$ns))){
         #$file
-        [xml]$xml=get-content $relative_path\$file
+        [xml]$xml=get-content $file
         $new_refname=$xml.refentry.refnamediv.refname.trim()
-        $group=$xml.SelectSingleNode("//ns:emphasis[text()='Group:']",$ns).NextSibling.innertext.trim()
+        #$group=$xml.SelectSingleNode("//ns:emphasis[text()='Group:']",$ns).NextSibling.innertext.trim()
        
 
         
@@ -45,7 +57,7 @@ foreach($file in $files.name){
         $xinclude=new_elem 'xi:include' $chapter
                 
         $xinclude.SetAttribute('xmlns:xi',$doc_center.DocumentElement.xi)
-        $xinclude_path_href="$relative_path/$file"
+        $xinclude_path_href="$relative_path"+$file.name
         $xinclude.href=$xinclude_path_href
 
         $fallback=new_elem 'xi:fallback' $chapter
@@ -53,9 +65,9 @@ foreach($file in $files.name){
 
         $xinclude.AppendChild($fallback) | out-null
 
-        $xincludes=$chapter.SelectNodes("//ns:section[./ns:title[text()='$group']]//xi:include[contains(@href, '$relative_path')]",$ns)
+        $xincludes=$chapter.SelectNodes("//xi:include[contains(@href, 'autosar_cpp14/')]",$ns)
 
-        $section=$chapter.SelectSingleNode("//ns:section[./ns:title[text()='$group']]", $ns)
+        $section=$chapter.chapter #.SelectSingleNode("//ns:section[./ns:title[text()='$group']]", $ns)
 
         if (-not($xincludes.count)) {
             $section.appendchild($xinclude) | out-null
@@ -73,13 +85,15 @@ foreach($file in $files.name){
             $new_list+=$new_refname
             $new_list=$new_list | sort { $_.substring(0) }
             $index=$new_list.IndexOf($new_refname)
+   
             if($index -lt $list.count){
                 $refname=$list[$index]
                 if($list.count -eq 1) {$refname=$list}
                 $xinclude_index=$xincludes.href.indexof($arr.$refname)
-                $section.insertbefore($xinclude, $xincludes[$xinclude_index]) | Out-Null
+
+                $xincludes.parentnode.insertbefore($xinclude, $xincludes[$xinclude_index]) | Out-Null
             }
-            else {$section.AppendChild($xinclude) }
+            else { $xincludes.parentnode.AppendChild($xinclude) | out-null }
         }
 
     }

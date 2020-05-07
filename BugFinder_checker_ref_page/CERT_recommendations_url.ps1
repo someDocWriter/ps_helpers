@@ -1,7 +1,7 @@
 ﻿# This script parses the CERT-C website for the short URL of every single
 # recommendation, and writes them in a text file
 
-Set-Variable savepath \\mathworks\Public\Nadjib_Benatmane\scripts
+Set-Variable savepath C:\users\nbenatma\Desktop
 
 Set-variable rootdir https://www.securecoding.cert.org
 $web=Invoke-WebRequest $rootdir/confluence/display/c/3+Recommendations
@@ -29,10 +29,10 @@ foreach ($cert_address in $Cert_addresses){
         $length=$end-$start
 
         #$html.substring($start, $length)
-        $short=$rootdir+($html.innerHTML.substring($start, $length))
-        $short=(Invoke-WebRequest $short).Allelements | where rel -eq "shortlink"
-        $rule_name >> $savepath\CERT_recommendations_url.txt
-        $short.href >> $savepath\CERT_recommendations_url.txt
+        #$short=$rootdir+($html.innerHTML.substring($start, $length))
+        #$short=(Invoke-WebRequest $short).Allelements | where rel -eq "shortlink"
+        $rule_name >> $savepath\CERT_recommendations_url1.txt
+        #$short.href >> $savepath\CERT_recommendations_url.txt
         }
       }
 

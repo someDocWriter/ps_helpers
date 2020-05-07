@@ -10,9 +10,9 @@ Set-Variable savepath $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\co
 
 if(-not(Test-Path $savepath)  ) {mkdir $savepath};
 
-[xml]$autosar_catalog=get-content //mathworks/devel/jobarchive/Bpolyspace_core/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/autosar_cpp14_catalog.xml
-[xml]$jsf_catalog=get-content //mathworks/devel/jobarchive/Bpolyspace_core/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/jsf_av_rules_catalog.xml
-[xml]$misra_catalog=get-content //mathworks/devel/jobarchive/Bpolyspace_core/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/misra_cpp_2008_catalog.xml 
+[xml]$autosar_catalog=get-content //mathworks/devel/jobarchive/Bpolyspace/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/autosar_cpp14_catalog.xml
+[xml]$jsf_catalog=get-content //mathworks/devel/jobarchive/Bpolyspace/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/jsf_av_rules_catalog.xml
+[xml]$misra_catalog=get-content //mathworks/devel/jobarchive/Bpolyspace/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/misra_cpp_2008_catalog.xml 
 
 
 
@@ -40,7 +40,7 @@ foreach($check in $checks){
     $uuid="mw_"+$uuid
     $autosar_xml.refentry.id="$uuid"
 
-    $autosar_xml.refentry.info.releaseinfo.introduced="R2019a"
+    $autosar_xml.refentry.info.releaseinfo.introduced="R2019b"
 
     $refsynopsisdiv=$autosar_xml.SelectSingleNode("//ns:refsynopsisdiv",$ns)
     $refsynopsisdiv.ParentNode.RemoveChild($refsynopsisdiv) | Out-Null
@@ -102,6 +102,10 @@ foreach($check in $checks){
             
         }
 
+
+     
+     }
+
         $member=new_elem 'member' $autosar_xml
         $emphasis=new_elem 'emphasis' $autosar_xml
         $emphasis.SetAttribute('role','bold')
@@ -132,13 +136,11 @@ foreach($check in $checks){
         $autosar_id="autosar_cpp14_$autosar_id"
 
         $anchor=new_elem 'anchor' $autosar_xml
-        $anchor.SetAttribute("xml:id",$autosar_id)
+        $autosar_id=$autosar_id.tolower().replace("-","_")
         $autosar_xml.refentry.info.AppendChild($anchor) | Out-Null
 
         save_noBOM $savepath\$autosar_id.xml $autosar_xml
         p4 add -d -c default $savepath\$autosar_id.xml
-     
-     }
 
 
 

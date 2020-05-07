@@ -15,8 +15,8 @@ $category_num["Containers (CTR)"]="04. Containers (CTR)";
 $category_num["Characters and Strings (STR)"]="05. Characters and Strings (STR)";
 $category_num["Memory Management (MEM)"]="06. Memory Management (MEM)";
 $category_num["Input Output (FIO)"]="07. Input Output (FIO)";
-$category_num["Exceptions and Error Handling (ERR)"]="08. Exceptions and Error Handling (ERR))";
-$category_num["Object Oriented Programming (OOP)"]="09. Object Oriented Programming (OOP))";
+$category_num["Exceptions and Error Handling (ERR)"]="08. Exceptions and Error Handling (ERR)";
+$category_num["Object Oriented Programming (OOP)"]="09. Object Oriented Programming (OOP)";
 $category_num["Concurrency (CON)"]="10. Concurrency (CON)";
 $category_num["Miscellaneous (MSC)"]="49. Miscellaneous (MSC)";
 
@@ -32,7 +32,7 @@ Set-Variable savepath $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\co
 
 if(-not(Test-Path $savepath)  ) {mkdir $savepath};
 
-[xml]$cert_cpp_catalog=get-content //mathworks/devel/jobarchive/Blcmdaleaf/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/cert_cpp_catalog.xml
+[xml]$cert_cpp_catalog=get-content //mathworks/devel/jobarchive/Bpolyspace/latest_pass/matlab/polyspace/src/shared/definitions/catalogs/cert_cpp_catalog.xml
 
 $checks=$cert_cpp_catalog.SelectNodes("//check[@implemented='true' and not(@deprecated='true')]")
 
@@ -43,7 +43,7 @@ foreach($check in $checks){
     $cert_cpp_family=$category_num[$cert_cpp_family]
     #$cert_cpp_category=$check.cert_category # rule or description
     $cert_cpp_id=$check.id
-    $cert_cpp_title="CERT C++: Rule $cert_cpp_id"
+    $cert_cpp_title="CERT C++: $cert_cpp_id"
     #if($cert_category -eq 'rule') { $cert_title="CERT C: Rule $cert_id"}
 
     $cert_cpp_description=$check.description
@@ -60,7 +60,14 @@ foreach($check in $checks){
     $uuid="mw_"+$uuid
     $cert_cpp_xml.refentry.id="$uuid"
 
-    $cert_cpp_xml.refentry.info.releaseinfo.introduced="R2019a"
+    if ([int](date +%m) -le 1) {
+        $release='R'+(date +%Y)+'a' 
+    }
+    Elseif (([int](date +%m) -gt 1) -and ([int](date +%m) -lt 8)){
+        $release='R'+(date +%Y)+'b'
+    }
+    Else {$release='R'+((date +%Y)-(-1))+'a'}
+    $cert_cpp_xml.refentry.info.releaseinfo.introduced="$release"
 
     #Remove unneeded refsect1
     $refsect1_to_delete=$cert_cpp_xml.SelectSingleNode("//ns:refsect1[./ns:title[text()='Diagnosing This Check']]",$ns)
@@ -103,7 +110,7 @@ foreach($check in $checks){
     $externalgroup=$cert_cpp_xml.selectsinglenode("//ns:externalgroup",$ns)
     $link=new_elem 'link' $cert_cpp_xml
     $link.innertext="$cert_cpp_id"
-    $href=$rule[$rule.IndexOf($cert_id)+1] 
+    $href=$rule[$rule.IndexOf($cert_cpp_id)+1] 
     
     $link.href="$href"
 
@@ -243,6 +250,7 @@ foreach($check in $checks){
         if(($mapping.reference -eq'internal') -and ($mapping.ids -notmatch "MISRA_CPP")){
             foreach($mapped_rule in $mapping.ids.split(" ")){
                 $mapped_rule=$mapped_rule.tolower()
+                $mapped_rule=$mapped_rule.Replace("ps_internal_","")
                 $mapped_rule="check_$mapped_rule"
                 if(Test-Path $savepath\..\..\checks\bugfinder\$mapped_rule.xml ){
                     $check_xml=get_xml $savepath\..\..\checks\bugfinder\$mapped_rule.xml

@@ -3,7 +3,7 @@
 
 $PSEmailServer='mail.mathworks.com'
 
-Set-Variable savepath \\mathworks\Public\Nadjib_Benatmane\scripts
+Set-Variable savepath C:\users\nbenatma\Desktop
 
 Set-variable rootdir https://wiki.sei.cmu.edu #https://www.securecoding.cert.org
 $web=Invoke-WebRequest $rootdir/confluence/display/cplusplus/2+Rules

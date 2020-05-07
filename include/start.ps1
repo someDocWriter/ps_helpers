@@ -22,7 +22,8 @@ function new_elem ($elem_name, $master_file) { <# createelement method requires 
         $elem_name -eq 'function' -or 
         $elem_name -eq 'class' -or 
         $elem_name -eq 'sysobj' -or 
-        $elem_name -eq 'property' -or 
+        $elem_name -eq 'property' -or
+        $elem_name -eq 'link' -or  
         $elem_name -eq 'object'){
 
         $elem.Attributes.Append($master_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
@@ -31,14 +32,34 @@ function new_elem ($elem_name, $master_file) { <# createelement method requires 
     
     }
 
-    if($elem_name -eq 'link'){
-        $elem.Attributes.Append($master_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
-    
-        
-    }
+
 
  
     return $elem
+
+}
+
+function xinclude_to_insert($book_xml,$book_path, $file_path){
+
+    $here= Get-Location
+    set-location (Get-Item $book_path).Directory
+    $href=Resolve-Path -relative $file_path
+
+    $xinclude=new_elem 'xi:include' $book_xml
+    $href=$href.replace("\","/")
+    $xinclude.href="$href"
+
+    $fallback=new_elem "xi:fallback" $book_xml
+    $fallback.appendchild($book_xml.CreateComment("fallback for $href")) | out-null
+
+    $xinclude.AppendChild($fallback) | out-null
+
+    set-location $here
+
+
+    return $xinclude
+
+
 
 }
 
@@ -75,9 +96,10 @@ function list_sort($list, $new_entry){
     
     return $index
     }
+
 function progress_bar($current, $total){
     [int]$percent=($current/$total)*100;
-    Write-Progress -Activity "foobar" -Status "Progres: $percent%" -PercentComplete $percent
+    Write-Progress -Activity "Working..." -Status "Progress: $percent%" -PercentComplete $percent
     return $current+=1;
 }
 
@@ -87,6 +109,56 @@ function save_noBOM($path, $xml_object){
     $saveParam = New-Object System.IO.StreamWriter("$path", $false, $utf8WithoutBom)
     $xml_object.Save($saveParam)
     $saveParam.Close()
+
+
+}
+
+function relativepath($from, $to){
+    
+
+    $from=$from.split('\')
+    $to=$to.split('\')
+
+    $x=diff $from $to
+    if($x -eq $null) { $path="./"; return $path}
+    else{
+        $y=$x.count
+        if($y -eq $null) { $y=0}
+        $path=""
+        $go_up=""
+        $go_down=""
+
+        while($y -ge 0) {
+            $inputobject=$x[$y].inputobject
+            $sideindicator=$x[$y].sideindicator
+
+            if($inputobject){
+                if($sideindicator -eq "=>"){
+                    $go_down=[string]$inputobject+"/"+$go_down
+                }
+                if($sideindicator -eq "<="){
+                    $go_up="../"+$go_up
+                }
+        
+            } 
+            $path=$go_up+$go_down
+            $path=$path.replace("//", "/")
+            if($path[0] -eq "/") { $path="."+$path}
+            $y--
+        }
+        return $path   
+     }
+
+
+
+}
+
+function short2long($shortname){
+
+    $path="//mathworks/devel/jobarchive/Bpolyspace_core/latest_pass/matlab/resources/polyspace/en/gui/checks.xml"
+    $shortname=$shortname.tolower().trim()
+    [xml]$xml=get-content $path
+    return $xml.SelectSingleNode("//entry[@key='$shortname']").innertext
 
 
 }

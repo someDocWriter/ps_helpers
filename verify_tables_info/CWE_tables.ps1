@@ -1,28 +1,34 @@
-﻿."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+﻿."H:\xml_script\include\start.ps1"
 
 
 
 # Path to CWE catalog
-Set-Variable catalogs \\mathworks\devel\jobarchive\Bpolyspace_core\latest_pass\matlab\polyspace\src\shared\definitions\catalogs\;
+Set-Variable catalogs \\mathworks\devel\jobarchive\Blcmdaleaf\latest_pass\matlab\polyspace\src\shared\definitions\catalogs\;
 [xml]$cwe_book=Get-Content $catalogs\cwe_catalog.xml
 $mapped_checks=$cwe_book.SelectNodes("//check[mapping]")
+$total=$mapped_checks.count
 
 #check out file for edits and create xml object
-p4 edit $sandbox\matlab\doc\src\toolbox\bugfinder\ug\ch_configure_bug_finder_defect_checkers.xml
-$table_xml = ( Select-Xml -Path $sandbox\matlab\doc\src\toolbox\bugfinder\ug\ch_configure_bug_finder_defect_checkers.xml -XPath / ).Node 
+Set-Variable table_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml
+Set-Variable bf_checkers_folder_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\
+#p4 edit $sandbox\matlab\doc\src\toolbox\bugfinder\ug\ch_configure_bug_finder_defect_checkers.xml
+$checkout=0
+$table_xml = get_xml $table_path
 
 
 
 $errors=@()
 $additions=@()
 
+$count=0
+
 foreach ($mapped_check in $mapped_checks){
+
+    $count=progress_bar $count $total
     
     if($mapped_check.replaced_by.length -ne 0) { continue } #ignore mapped rules that were replaced
     $erase_count_defect=0
-    
-    $group=$mapped_check.parentnode.name
-
+   
     $defects=@() #create list of mapped defect for each rule
     foreach ($defect in $mapped_check.mapping){
         if($defect.reference -eq 'defects') {
@@ -40,24 +46,30 @@ foreach ($mapped_check in $mapped_checks){
     
     
      #section xml:id is hardcoded!
-    $table=$table_xml.SelectNodes("//ns:section[@xml:id='bvk014h']//ns:informaltable",$ns) #select a particular table
-    $row=$table_xml.SelectNodes("//ns:section[@xml:id='bvk014h']//ns:row[.//ns:link[text()='$mapped_check_id']]",$ns) #select row in that the above table
+    $table=$table_xml.Selectsinglenode("//ns:section[@xml:id='bvk014h']//ns:informaltable",$ns) #select a particular table
+    $row=$table.Selectsinglenode(".//ns:row[.//ns:link[text()='$mapped_check_id']]",$ns) #select row in that the above table
 
-    if($table.count){
+    if($table.innerxml){
 
-        if($row.count){
+        if($row.innerxml){
 
             if($defects.count){
             
                 foreach ($defect in $defects.tolower().trim()){
         
-                if(Test-Path $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\check_$defect.xml){
+                if(Test-Path $bf_checkers_folder_path\check_$defect.xml){
             
-                    [xml]$file_xml=get-content $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\check_$defect.xml
+                    [xml]$file_xml=get-content $bf_checkers_folder_path\check_$defect.xml
                     
                     $checker_href='bugfinder_ref#'+$file_xml.refentry.id
                     $checker_longname=$file_xml.refentry.refnamediv.refname
                     if($row.entry[2].para.runtimecheck.href -notcontains $checker_href){ #check if href link already exists
+
+                        if($checkout -eq 0){
+                            p4 edit $table_path
+                            $checkout+=1
+                        }
+
                         $para=new_elem 'para' $table_xml
                         $runtimecheck=new_elem 'runtimecheck' $table_xml
                         $runtimecheck.href=$checker_href;
@@ -114,7 +126,7 @@ foreach ($mapped_check in $mapped_checks){
         
         }
         else{ #create a populate new row for cert-c rule or rec. 
-            $new_row=$table_xml.CreateElement('row',"http://docbook.org/ns/docbook" );
+           # $new_row=$table_xml.CreateElement('row',"http://docbook.org/ns/docbook" );
             $new_row=new_elem 'row' $table_xml 
             $entry0=new_elem 'entry' $table_xml #$table_xml.createelement('entry',"http://docbook.org/ns/docbook")
             
@@ -124,11 +136,17 @@ foreach ($mapped_check in $mapped_checks){
             
                        
             if($defects.count){
+
+                if($checkout -eq 0){
+                    p4 edit $table_path
+                    $checkout+=1
+                }
+
 				foreach ($defect in $defects.tolower().trim()){
 			
-					if(Test-Path $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\check_$defect.xml){
+					if(Test-Path $bf_checkers_folder_path\check_$defect.xml){
 				
-						[xml]$file_xml=get-content $sandbox\matlab\doc\src\toolbox\bugfinder\ref\checks\check_$defect.xml
+						[xml]$file_xml=get-content $bf_checkers_folder_path\check_$defect.xml
 						
 						$checker_href='bugfinder_ref#'+$file_xml.refentry.id
 						$checker_longname=$file_xml.refentry.refnamediv.refname
@@ -169,7 +187,7 @@ foreach ($mapped_check in $mapped_checks){
             
               $cwe_link=new_elem 'link' $table_xml # $file_xml.SelectNodes("//ns:member//ns:link[text()='$mapped_check_id']", $ns)
               $cwe_link.innertext="$mapped_check_id"
-              
+              $cwe_link.RemoveAttribute('xlink:role')
               $cwe_link.href="https://cwe.mitre.org/data/definitions/$mapped_check_id.html"
              
             $entry0.AppendChild($cwe_link) | Out-Null
@@ -215,12 +233,9 @@ foreach ($mapped_check in $mapped_checks){
     
    
 
+if($checkout) { save_noBOM $table_path $table_xml }
 
 
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-$saveParam = New-Object System.IO.StreamWriter("$sandbox\matlab\doc\src\toolbox\bugfinder\ug\ch_configure_bug_finder_defect_checkers.xml", $false, $utf8WithoutBom)
-$table_xml.Save($saveParam)
-$saveParam.Close()
 
 
 if($additions){
@@ -243,8 +258,40 @@ else{ Write-Host No errors!}
 
 
 
+<# Used this script to sort entries in third column of CWE table
+$table_xml = get_xml $table_path
+$table=$table_xml.Selectsinglenode("//ns:section[@xml:id='bvk014h']//ns:informaltable",$ns)
+
+foreach($row in $table.tgroup.tbody.row){
+    $entry=$row.SelectSingleNode(".//ns:entry[3]",$ns)
+    $text=@()
+    $text1=@()
+    foreach($para in $entry.para){
+        $text+=$para.runtimecheck.innertext -replace "\n","" -replace "\s+", " "
+        $text1+=$para.runtimecheck.innertext
+    }
+    $text1=$text1|sort
+    if($text.count -gt 1){
+    
+        $new_entry=new_elem 'entry' $table_xml
+        foreach($x in $text1){
+            $new_para=new_elem 'para' $table_xml
+            $runtimecheck=$entry.SelectSingleNode(".//ns:runtimecheck[contains(.,'$x')]",$ns)
+            $new_para.appendchild($runtimecheck) | Out-Null
+            $new_entry.appendchild($new_para) | out-null
 
 
+        }  
+        
+        $entry.parentnode.RemoveChild($entry) | out-null
+        $row.AppendChild($new_entry) | out-null  
+    
+    }
+
+}
+
+save_noBOM $table_path $table_xml
+#>
 
 
 

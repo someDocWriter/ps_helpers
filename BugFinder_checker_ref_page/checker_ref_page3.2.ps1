@@ -3,31 +3,8 @@ The user enters the name of a checker, an XML file is created with the name 'che
 as a template. Polyspace catalogs are then parsed to extract information relevant to the checker, which$ is then entered in the newly created
 file.   #>
 
-.$PSScriptRoot\..\include\start.ps1
+."H:\xml_script\include\start.ps1"
 
-function new_elem ($elem_name, $master_file) { <# createelement method requires a valid master_file (xml object) 
-                                                    xml elements created from different master_files cannot
-                                                    interact with each other (append...) #>
-
-    
-    $elem=$master_file.CreateElement($elem_name,"http://docbook.org/ns/docbook" );
-    
-    if($elem_name -eq 'runtimecheck'){
-
-        $elem.Attributes.Append($master_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
-        $elem.Attributes.Append($master_file.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
-        $elem.role="http://docbook.org/xlink/role/olink";       
-    
-    }
-   
-    if($elem_name -eq 'link'){
-        $elem.Attributes.Append($master_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
-               
-    }
-
-    return $elem
-
-}
 
 
 # Path for checker ref page template
@@ -147,7 +124,7 @@ $checker_xml.refentry.insertbefore($comment, $checker_xml.refentry.refnamediv) |
 ##########################################
 
 #get checker element group from catalog
-$group=$check.parentnode.id
+$group=$check.parentnode.name
 #format checker group to remove underscores and capitalize first letter
 $group=(Get-Culture).textinfo.ToTitleCase("$group".tolower());
 $group=$group.replace("_", " ").replace("Defects", "");

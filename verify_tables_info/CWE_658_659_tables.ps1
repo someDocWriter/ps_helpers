@@ -9,17 +9,19 @@ imapct build, but should fix this.
 #>
 
 
-."C:\Users\nbenatma\Desktop\xml_scripts\include\start.ps1"
+."H:\xml_script\include\start.ps1"
 
-$cwe_658= get-content C:\Users\nbenatma\Desktop\xml_scripts\cwe-658.txt
+$cwe_658= get-content C:\Users\nbenatma\Desktop\cwe-658.txt
 
-$cwe_659= get-content C:\Users\nbenatma\Desktop\xml_scripts\cwe-659.txt
+$cwe_659= get-content C:\Users\nbenatma\Desktop\cwe-659.txt
+
+Set-Variable table_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml
 
 
 
-p4 edit $sandbox\matlab\doc\src\toolbox\bugfinder\ug\ch_configure_bug_finder_defect_checkers.xml
+p4 edit $table_path
 
-$pve_results= ( Select-Xml -Path $sandbox\matlab\doc\src\toolbox\bugfinder\ug\ch_configure_bug_finder_defect_checkers.xml -XPath / ).Node
+$pve_results= get_xml $table_path
 $all_cwe_row=$pve_results.SelectNodes("//ns:section[@xml:id='bvk014h']//ns:tbody//ns:row", $ns)
 $cwe_rules=@()
 foreach ($row in $all_cwe_row){
@@ -28,7 +30,7 @@ foreach ($row in $all_cwe_row){
 }
 
 #$updated_658_table=new_elem 'tbody' $pve_results
-$658_table=$pve_results.SelectNodes("//ns:section[@xml:id='bvo6bee']//ns:tbody", $ns)
+$658_table=$pve_results.Selectsinglenode("//ns:section[@xml:id='bvo6bee']//ns:tbody", $ns)
 $count=$658_table.row.count
 
 
@@ -67,14 +69,7 @@ for($i=0; $i -lt $count; $i++) {
     
     }
 
-#$old_658_table=$pve_results.SelectNodes("//ns:section[@xml:id='bvo6bee']//ns:tbody", $ns)
-
-#$old_658_table.parentnode.insertbefore($updated_658_table, $old_658_table)
-#$old_658_table.parentnode.removechild($old_658_table)
 
 
+save_noBOM $table_path $pve_results
 
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-$saveParam = New-Object System.IO.StreamWriter("$sandbox\matlab\doc\src\toolbox\bugfinder\ug\ch_configure_bug_finder_defect_checkers.xml", $false, $utf8WithoutBom)
-$pve_results.Save($saveParam)
-$saveParam.Close()
