@@ -27,9 +27,9 @@ Set-Variable savepath $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\ch
 
 #Create xml objects for different polyspace catalogs
 [xml]$defect_book= Get-Content $catalogs\defects_catalog.xml;
-[xml]$iso_book=Get-Content $catalogs\iso-17961_catalog.xml;
-[xml]$cert_book=Get-Content $catalogs\cert_catalog.xml;
-[xml]$cert_cpp_book=Get-Content $catalogs\cert_cpp_catalog.xml;
+#[xml]$iso_book=Get-Content $catalogs\iso-17961_catalog.xml;
+#[xml]$cert_book=Get-Content $catalogs\cert_catalog.xml;
+#[xml]$cert_cpp_book=Get-Content $catalogs\cert_cpp_catalog.xml;
 [xml]$cwe_book=Get-Content $catalogs\cwe_catalog.xml;
 [xml]$gui_book=Get-Content $gui_catalogs\checks.xml;
 
@@ -203,7 +203,13 @@ if ($check.language.split(" ").length -eq 1) {
 
 #If there is a check default_selection attribute in catalog, set default in list to 'On', otherwise set to 'Off'
 if ($check.default_selection.length -gt 0){
-	$member[2].AppendChild($checker_xml.CreateTextNode('On')) | Out-Null
+    if(check.default_selection -eq "Hand-Code"){
+        $member[2].AppendChild($checker_xml.CreateTextNode('On for handwritten code, off for generated code')) | Out-Null
+    }
+    else{
+        $member[2].AppendChild($checker_xml.CreateTextNode('On')) | Out-Null
+    }
+	
 	}
 else {
 	$member[2].AppendChild($checker_xml.CreateTextNode('Off')) | Out-Null
