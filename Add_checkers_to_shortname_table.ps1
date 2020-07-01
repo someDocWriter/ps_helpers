@@ -1,4 +1,4 @@
-﻿."H:\xml_script\include\start.ps1"
+﻿."\\mathworks\home\nbenatma\xml_script\include\start.ps1"
 
 <#
 Update table that lists all checkers and their shortnames
@@ -28,7 +28,7 @@ $additions2=@()
 
 foreach ($file in $files.name){
 
-    $progress=progress_bar $progress $total
+    #$progress=progress_bar $progress $total
 
    [xml]$checker_xml=Get-Content $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\$file
     
@@ -46,6 +46,7 @@ foreach ($file in $files.name){
         }
 
         $checker_longname=$checker_xml.refentry.refnamediv.refname
+        if($checker_longname.innerxml) {$checker_longname=$checker_longname.innertext}
         $checker_shortname=$checker_xml.SelectSingleNode("//ns:emphasis[text()='Command-Line Syntax:']", $ns).nextsibling.innertext
 
         $index=list_sort $rows_checkers.entry.runtimecheck.innertext $checker_longname
@@ -78,6 +79,7 @@ foreach ($file in $files.name){
         }
 
         $checker_longname=$checker_xml.refentry.refnamediv.refname
+        if($checker_longname.innerxml) {$checker_longname=$checker_longname.innertext}
         $checker_shortname=$checker_xml.SelectSingleNode("//ns:emphasis[text()='Command-Line Syntax:']", $ns).nextsibling.innertext
 
         $index=list_sort $rows_checkers_access.entry.runtimecheck.innertext $checker_longname

@@ -1,5 +1,4 @@
-﻿."H:\xml_script\include\start.ps1"
-
+﻿."\\mathworks\home\nbenatma\xml_script\include\start.ps1"
 <#
 Update table that lists checkers that are enabled by default:
 Parse all xml files in shareddoc\polyspace\ref\checks\bugfinder
@@ -46,9 +45,10 @@ foreach ($file in $files.name){
         $default=$checker_xml.SelectSingleNode("//ns:emphasis[contains(.,'Default')]",$ns).nextsibling.innertext.trim()
         $default=$default.ToLower()
 
-        if($default -eq "on"){
+        if($default -match "on"){
 
             $checker_longname=$checker_xml.refentry.refnamediv.refname
+            if($checker_longname.innerxml) {$checker_longname=$checker_longname.innertext}
             $checker_shortname=$checker_xml.SelectSingleNode("//ns:emphasis[contains(.,'Command-Line Syntax:')]", $ns).nextsibling.innertext
             
             $full_list=$rows_checkers.selectnodes(".//ns:runtimecheck[@shareproduct='bugfinder']",$ns).innertext

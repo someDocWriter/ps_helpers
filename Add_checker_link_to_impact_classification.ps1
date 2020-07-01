@@ -10,7 +10,7 @@ append listitem to subsection, sorting gui names alphabetically.
 #>
 
 
-."H:\xml_script\include\start.ps1"
+."\\mathworks\home\nbenatma\xml_script\include\start.ps1"
 
 
 $impact_file =get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml 
@@ -29,15 +29,17 @@ $total=$files.count
 $count=1
 
 foreach ($file in $files.name){
-    $count=progress_bar $count $total
+   # $count=progress_bar $count $total
 
     [xml]$file_xml=get-content $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\$file
 
     $checker_href='bugfinder_ref#'+$file_xml.refentry.id
     $checker_href_access ='polyspace_bug_finder_access_ref#'+$file_xml.refentry.id
     $checker_longname=$file_xml.refentry.refnamediv.refname
+    if($checker_longname.innerxml) {$checker_longname=$checker_longname.innertext}
     $checker_info=$file_xml.SelectNodes("//ns:member", $ns)
     $checker_impact=$checker_info[4].'#text'.trim() 
+    $checker_longname
     $checker_group=$checker_info[0].'#text'.trim()
         
     $TextInfo = (Get-Culture).TextInfo
