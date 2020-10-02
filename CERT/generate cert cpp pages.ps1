@@ -287,6 +287,7 @@ foreach($check in $checks){
                     }
                     
                     if($check_xml.SelectSingleNode("//ns:refsect1[@role='examples']", $ns).innerxml){
+                        
                         $refsect2_examples=$check_xml.SelectNodes("//ns:refsect1[@role='examples']/xi:include", $ns)
                         
                         foreach($refsect2_example in $refsect2_examples){

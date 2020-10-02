@@ -37,3 +37,9 @@ foreach ($cert_address in $Cert_addresses){
         $short.href >> $savepath\CERT_CPP_rules_url.txt
         }
       }
+
+
+
+
+
+

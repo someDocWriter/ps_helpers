@@ -1,10 +1,10 @@
-﻿$count=0
+﻿<# $count=0
 
 $list=@()
 
 foreach($line in $csv){
 
-if($line -match "[A|M]\d+-\d+-\d+"){
+if($line -match "\w+\d+-CPP"){
 
     $list+=$Matches.values
     $count++
@@ -25,7 +25,7 @@ foreach($id in $list){
 
 
 }
-
+ #>
 
 
 ."H:\xml_script\include\start.ps1"
@@ -48,9 +48,11 @@ $id
     $autosar_id=$check.id
     #check if page already exists
     $test_id=("autosar_cpp14_$autosar_id").tolower()
-    if(Test-Path $savepath\$test_id.xml) {continue; write-host File already exists}
+    if((Test-Path $savepath\$test_id.xml) -or (Test-Path $savepath\deferred\$test_id.xml)) {continue; write-host File already exists}
     
     $autosar_title="AUTOSAR C++14 Rule $autosar_id"
+
+
     $autosar_description=$check.description
     #load template 'OTHER' ref file
     $autosar_xml= ( Select-Xml -Path $template\Reference_page-Other.xml -XPath / ).Node;
@@ -61,7 +63,7 @@ $id
     $uuid="mw_"+$uuid
     $autosar_xml.refentry.id="$uuid"
 
-    $autosar_xml.refentry.info.releaseinfo.introduced="R2020b"
+    $autosar_xml.refentry.info.releaseinfo.introduced="R2021a"
 
     $refsynopsisdiv=$autosar_xml.SelectSingleNode("//ns:refsynopsisdiv",$ns)
     $refsynopsisdiv.ParentNode.RemoveChild($refsynopsisdiv) | Out-Null
@@ -72,10 +74,7 @@ $id
     $refsect1_description.SetAttribute('role', 'description')
     
     #Rule definition
-    $refsect2_definition=new_elem 'refsect2' $autosar_xml
-    $definition_title=new_elem 'title' $autosar_xml
-    $definition_title.innertext='Rule Definition'
-    $refsect2_definition.appendchild($definition_title) | out-null
+    $refsect2_definition = titled_elem 'refsect2' 'Rule Definition' $autosar_xml
 
     $emphasis_definition=new_elem 'emphasis' $autosar_xml
     $emphasis_definition.innertext=$autosar_description
@@ -87,11 +86,7 @@ $id
     
     
     #Rationale
-    $refsect2_rationale=new_elem 'refsect2' $autosar_xml
-    $rationale_title=new_elem 'title' $autosar_xml
-    $rationale_title.innertext="Rationale" 
-    $refsect2_rationale.appendchild($rationale_title) | Out-Null
-
+    $refsect2_rationale=titled_elem 'refsect2' "Rationale" $autosar_xml
     $refsect1_description.AppendChild($refsect2_rationale) | Out-Null
 
 
@@ -101,9 +96,7 @@ $id
 
     $product_xinclude=new_elem 'xi:include' $autosar_xml
     $product_xinclude.href="urn:mathworks:pn:tm_polyspace.xml"
-    $product_fallback=new_elem 'xi:fallback' $autosar_xml
-    $product_fallback.appendchild($autosar_xml.CreateComment("Fallback for tm_polyspace")) | out-null
-    $product_xinclude.appendchild($product_fallback) | out-null
+    $product_xinclude.fallback."#comment"="fallback for tm_polyspace"
 
     $implementation_title.appendchild($product_xinclude) | out-null
     $implementation_title.AppendChild($autosar_xml.CreateTextNode(" Implementation")) | out-null
@@ -113,17 +106,10 @@ $id
     $refsect1_description.AppendChild($refsect2_implementation) | Out-Null
 
     #Example
-    $refsect1_example=new_elem 'refsect1' $autosar_xml
+    $refsect1_example=titled_elem 'refsect1' "Examples" $autosar_xml
     $refsect1_example.setattribute('role', 'examples')
 
-    $example_title=new_elem 'title' $autosar_xml
-    $example_title.innertext="Examples"
-    $refsect1_example.appendchild($example_title) | out-null
-
-    $refsect2_example=new_elem 'refsect2' $autosar_xml
-    $example_title_2=new_elem 'title' $autosar_xml
-    $example_title_2.innertext="Example title"
-    $refsect2_example.appendchild($example_title_2) | out-null
+    $refsect2_example=titled_elem 'refsect2' "Example title" $autosar_xml
     $refsect2_example.appendchild($autosar_xml.CreateElement('programlisting', "http://docbook.org/ns/docbook")) | out-null
     $refsect1_example.AppendChild($refsect2_example) | Out-Null
 
@@ -139,6 +125,11 @@ $id
     $relatedlinks=$autosar_xml.SelectSingleNode("//ns:relatedlinks",$ns)
     $concepts=$autosar_xml.SelectSingleNode("//ns:conceptsgroup",$ns)
     
+    if($concepts.innerxml.length -eq 0){
+        $concepts=new_elem 'conceptsgroup' $autosar_xml
+        #Concepts group has to be inserted before External website. Who knows why?
+        $relatedlinks.Insertbefore($concepts,$relatedlinks.LastChild.PreviousSibling)
+    }
 
     $bf_link=new_elem 'link' $autosar_xml
     $bf_link.Attributes.Append($autosar_xml.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
@@ -198,10 +189,21 @@ $id
         $simplelist=new_elem 'simplelist' $autosar_xml
         $simplelist.Appendchild($member) |Out-Null
 
-        $last_ref=new_elem 'refsect1' $autosar_xml
-        $title=new_elem 'title' $autosar_xml
-        $title.innertext="Check Information"
-        $last_ref.appendchild($title) | Out-Null
+        $cat=$check.category
+        $cat=$cat.substring(0,1).toupper()+$cat.substring(1).tolower()
+        $auto=$check.static_analysis
+        $auto=$auto.substring(0,1).toupper()+$auto.substring(1).tolower()
+    
+        $cat_member=new_elem 'member' $autosar_xml
+        $emphasis=new_elem 'emphasis' $autosar_xml
+        $emphasis.SetAttribute('role','bold')
+        $emphasis.InnerText='Category:'
+        $cat_member.AppendChild($emphasis) |Out-Null
+        $cat_member.AppendChild($autosar_xml.CreateTextNode(" $cat, $auto")) | Out-Null
+        $simplelist.AppendChild($cat_member) | out-null
+
+        $last_ref=titled_elem 'refsect1' "Check Information" $autosar_xml
+        $last_ref.setattribute('role', 'checkinformation')
         $last_ref.appendchild($simplelist) | Out-Null
 
         $relatedlinks.ParentNode.InsertBefore($last_ref,$relatedlinks)
@@ -214,11 +216,8 @@ $id
         #Troubleshooting
         $troubleshooting= new_elem "xi:include" $autosar_xml #.SelectSingleNode("//xi:include[contains(@href,'troubleshooting')]",$ns)
         $troubleshooting.href="../misra_cpp_2008/shared/coding_rules_troubleshooting.xml"
-        $href="../misra_cpp_2008/$href"
-        $fallback=new_elem "xi:fallback" $autosar_xml
-        $fallback.appendchild($autosar_xml.CreateComment("fallback for $href")) | out-null
+        $troubleshooting.fallback."#comment"="fallback for ../misra_cpp_2008/shared/coding_rules_troubleshooting.xml"
 
-        $troubleshooting.AppendChild($fallback) | out-null
         $refsect1_description.AppendChild($troubleshooting) | out-null
 
         $autosar_id=$autosar_id.tolower()

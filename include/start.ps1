@@ -11,6 +11,10 @@ function new_elem ($elem_name, $master_file) { <# createelement method requires 
 
     if($elem_name -eq "xi:include"){
         $elem=$master_file.CreateElement($elem_name,"http://www.w3.org/2001/XInclude" );
+        $fallback=$master_file.CreateElement("xi:fallback","http://www.w3.org/2001/XInclude" );
+        $fallback.appendchild($master_file.createcomment("fallback for ")) | out-null
+        
+       $elem.appendchild($fallback) | Out-Null
         $elem.Attributes.Append($master_file.CreateAttribute('href')) | Out-Null
     }
     else{
@@ -39,6 +43,24 @@ function new_elem ($elem_name, $master_file) { <# createelement method requires 
 
 }
 
+function titled_elem($elem_name, $title, $master_file){
+    $elem=new_elem $elem_name $master_file
+    $elem_title=new_elem 'title' $master_file
+    $elem_title.innertext="$title"
+    $elem.appendchild($elem_title) | Out-Null
+
+    return $elem
+
+}
+
+function append_to_elem {
+    param([System.Xml.XmlLinkedNode]$name, [System.Xml.XmlLinkedNode[]]$array)
+    foreach($item in $array) {
+    $name.appendchild($item) |out-null
+    }
+ 
+    }
+
 function xinclude_to_insert($book_xml,$book_path, $file_path){
 
     $here= Get-Location
@@ -66,6 +88,7 @@ function xinclude_to_insert($book_xml,$book_path, $file_path){
 function get_xml($path){
 
     $xml=( Select-Xml -Path $path -XPath / ).Node;
+    $xml.PreserveWhitespace=$true
     return $xml;
 
 }
@@ -162,56 +185,10 @@ function short2long($shortname){
 
 
 }
+# Call script that creates a select sandbox popup
+."\\mathworks\home\nbenatma\xml_script\include\sandbox_prompt.ps1"
 
-# Select sandbox to use.
 
-#(cmd /c "p4 clients -u $user >> C:\Windows\Temp\temp.txt") | out-null
-#$roots=get-content C:\Windows\Temp\temp.txt
-#rm C:\Windows\Temp\temp.txt
-
-$roots=(p4 clients -u $user)
-if($roots.count -eq 0){
-    write-host No sandbox found for $user
-    write-host Create a sandbox or check that
-    Write-host logged in to perforce
-    exit
-}
-
-$sandboxes=@()
-
-for($i=1; $i -lt $roots.count; $i++){
-    $root=($roots[$i]-split "(root )")[2]
-    $root=($root -split "( 'Created)")[0].trim()
-    $sandboxes+=$root
-}
-if($sandboxes.count -eq 1) {$sandbox=$sandboxes}
-else{
-    Write-host Enter the number corresponding the sandbox you want to use:`n
-    for($i=1; $i -le $sandboxes.count; $i++){
-        write-host $i --> $sandboxes[$i-1]
-    
-    }
-    $sandbox=Read-host
-    $sandbox=$sandboxes[$sandbox-1]
-}
-
-$sandbox=[string]$sandbox
-Write-host You are using sandbox $sandbox
-
-#Import xml namespace
-
-$doc_center= ( Select-Xml -Path $sandbox\matlab\doc\tools\Oxygen\frameworks\tmwbook.framework\templates\tmwbook\Release_Notes_Book.xml -XPath / ).Node
-
-$ns= New-Object System.Xml.XmlNamespaceManager($doc_center.NameTable)
-$ns.AddNamespace("ns",$doc_center.DocumentElement.xmlns)
-$ns.AddNamespace("xlink",$doc_center.DocumentElement.xlink)
-$ns.AddNamespace("xi", $doc_center.DocumentElement.xi)
-$ns.AddNamespace("mw", $doc_center.DocumentElement.mw)
-$ns.AddNamespace("version", $doc_center.DocumentElement.version)
-
-$here=$pwd.path
-
-Set-Location $sandbox
 
 
 
