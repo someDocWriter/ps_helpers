@@ -12,21 +12,23 @@ append listitem to subsection, sorting gui names alphabetically.
 
 ."\\mathworks\home\nbenatma\xml_script\include\start.ps1"
 
+$here=Get-Location
 
+Set-Location $sandbox
 $impact_file =get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml 
 $checkout=0
 
 $impact_file_access = get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_manage_access_results.xml
 $checkout_access=0
 
-$files=(dir $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\*.xml)
+$files=(Get-ChildItem $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\*.xml)
 
 
 $added=@()
 $errors=@()
 
-$total=$files.count
-$count=1
+#$total=$files.count
+#$count=1
 
 foreach ($file in $files.name){
    # $count=progress_bar $count $total
@@ -39,7 +41,7 @@ foreach ($file in $files.name){
     if($checker_longname.innerxml) {$checker_longname=$checker_longname.innertext}
     $checker_info=$file_xml.SelectNodes("//ns:member", $ns)
     $checker_impact=$checker_info[4].'#text'.trim() 
-    $checker_longname
+    #$checker_longname
     $checker_group=$checker_info[0].'#text'.trim()
         
     $TextInfo = (Get-Culture).TextInfo
@@ -55,7 +57,7 @@ foreach ($file in $files.name){
         if($runtimechecks.href -notcontains $checker_href){
             if(-not($checkout)){
                 
-                p4 edit $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml
+                p4 edit "$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml"
                 $checkout+=1
             }
                 
@@ -101,7 +103,7 @@ foreach ($file in $files.name){
         if($runtimechecks_access.href -notcontains $checker_href_access){
             if(-not($checkout_access)){
                 
-                p4 edit $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_manage_access_results.xml
+                p4 edit "$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_manage_access_results.xml"
                 $checkout_access+=1
             }
                 
@@ -140,7 +142,7 @@ foreach ($file in $files.name){
 
 
 }
-
+Set-Location $here
 
 
 # This was used to replace all existing <link> tags with <runtimecheck> tags
@@ -212,7 +214,7 @@ if($checkout_access){
 if($added){
     Write-Host `############`n
     Write-Host Here is what was added:`n
-    $added | sort
+    $added | Sort-Object
 }
 else{write-host No changes!}
 

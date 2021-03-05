@@ -7,7 +7,9 @@ Check if checker is linked from table, if not, add link to checker and its short
 
 
 #>
+$here=Get-Location
 
+Set-Location $sandbox
 $file_table="$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml"
 $file_table_access="$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_fix_or_comment_access_results.xml"
 
@@ -126,3 +128,5 @@ else{
     Write-Host "Nothing was added to the file"
 
 }
+
+Set-Location $here

@@ -3,21 +3,24 @@
 
 $PSEmailServer='mail.mathworks.com'
 
-Set-Variable savepath C:\users\nbenatma\Desktop
+Set-Variable savepath D:\R2021a
 
 Set-variable rootdir https://wiki.sei.cmu.edu #https://www.securecoding.cert.org
 $web=Invoke-WebRequest $rootdir/confluence/display/cplusplus/2+Rules
-$list=$web.AllElements | where class -eq 'details' 
+$list=$web.ParsedHtml.getElementsByclassname("details")
 
 $Cert_addresses=@()
-foreach ($html in $list.innerHTML){
-    $start=$html.indexof('"')+1
-    $end=$html.indexof('"', $start)
+foreach ($html in $list){
+    if($html.innertext -match "Rule "){
+        write-host match
+    $start=$html.innerhtml.indexof('"')+1
+    $end=$html.innerhtml.indexof('"', $start)
     $length=$end-$start
 
    # $html.substring($start, $length)
-    $Cert_addresses+=$rootdir+$html.substring($start, $length)
+    $Cert_addresses+=$rootdir+$html.innerhtml.substring($start, $length)
     }
+} 
 
 
 foreach ($cert_address in $Cert_addresses){

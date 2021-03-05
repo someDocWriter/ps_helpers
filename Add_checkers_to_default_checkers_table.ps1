@@ -7,8 +7,9 @@ If yes, add a link to bugfinder doc with shareproduct=bugfinder, and a link to b
 with shareproduct=polyspace_bug_finder_server
 
 #>
-
-Set-Variable file_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml
+$here=Get-Location
+Set-Location $sandbox
+Set-Variable file_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\sec_bugfinder_default_checkers.xml
 
 #p4 edit $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml | Out-Null
 $table_xml = get_xml $file_path
@@ -70,7 +71,7 @@ foreach ($file in $files.name){
             $href=$server_link.href
             $href=$href.replace('bugfinder','polyspace_bug_finder_access')
             $server_link.href=$href
-            $server_link.shareproduct='polyspace_bug_finder_server'
+            $server_link.shareproduct='polyspace_bug_finder_access;polyspace_bug_finder_server'
 
             $entry1.Appendchild($server_link) | Out-Null
             $row.appendchild($entry1) | Out-Null
@@ -104,7 +105,7 @@ else{
     Write-Host "Nothing was added to the file `n"
     Write-Host `#########`n 
 }
-
+Set-Location $here
 <#
 
 foreach($rows_checker in $rows_checkers){

@@ -48,7 +48,7 @@ $id
     $autosar_id=$check.id
     #check if page already exists
     $test_id=("autosar_cpp14_$autosar_id").tolower()
-    if((Test-Path $savepath\$test_id.xml) -or (Test-Path $savepath\deferred\$test_id.xml)) {continue; write-host File already exists}
+    if((Test-Path $savepath\$test_id.xml) -or (Test-Path $savepath\deferred\$test_id.xml)) {write-host File already exists; continue}
     
     $autosar_title="AUTOSAR C++14 Rule $autosar_id"
 
@@ -63,7 +63,7 @@ $id
     $uuid="mw_"+$uuid
     $autosar_xml.refentry.id="$uuid"
 
-    $autosar_xml.refentry.info.releaseinfo.introduced="R2021a"
+    $autosar_xml.refentry.info.releaseinfo.introduced="R2021b"
 
     $refsynopsisdiv=$autosar_xml.SelectSingleNode("//ns:refsynopsisdiv",$ns)
     $refsynopsisdiv.ParentNode.RemoveChild($refsynopsisdiv) | Out-Null

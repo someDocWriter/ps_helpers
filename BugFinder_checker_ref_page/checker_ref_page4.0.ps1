@@ -52,7 +52,7 @@ while($defect_book.SelectSingleNode("//check[@id='$checker_name']").id.Length -e
 
  $checker_name=$checker_name.tolower()     
 # Create template and save it to specified path with name 'check_checkername.xml'if file doesn't already exist
-if (-Not (Test-Path $savepath\check_$checker_name.xml)){
+if (-Not (Test-Path $savepath\check1_$checker_name.xml)){
     $checker_xml= ( Select-Xml -Path $template\Reference_page-Polyspace_Check.xml -XPath / ).Node;
 
     ###This does the same thing as generate ID in Oxygen
@@ -363,8 +363,8 @@ if($conceptsgroup.name.Length -ne 0){
     
 
 $checker_name=$checker_name.ToLower()
-save_noBOM $savepath\check_$checker_name.xml $checker_xml
-p4 add $savepath\check_$checker_name.xml
+save_noBOM $savepath\check1_$checker_name.xml $checker_xml
+p4 add $savepath\check1_$checker_name.xml
 
    <# $checker_name=$checker_name.ToLower()
     $utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
