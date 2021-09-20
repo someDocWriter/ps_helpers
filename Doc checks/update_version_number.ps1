@@ -76,7 +76,7 @@ function update_version_number($book, $revision, $product_folder){
 
     $revhistory.AppendChild($revision_to_add) | Out-Null
 
-    save_noBOM $book $xml
+    #save_noBOM $book $xml
 
 
 }
