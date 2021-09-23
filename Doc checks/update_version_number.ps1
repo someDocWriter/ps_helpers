@@ -13,7 +13,7 @@ function update_version_number($book, $revision, $product_folder){
     else{
         $revision_to_add=$revhistory.revision.clone()
     }
-    #p4 edit $book | out-null
+    p4 edit $book | out-null
 
     #Update release date, e.g March 2022
     $date=$revision_to_add.date
@@ -76,7 +76,7 @@ function update_version_number($book, $revision, $product_folder){
 
     $revhistory.AppendChild($revision_to_add) | Out-Null
 
-    #save_noBOM $book $xml
+    save_noBOM $book $xml
 
 
 }
@@ -103,7 +103,7 @@ foreach($product_folder in $products.Keys){
     $prods+=$products[$product_folder] -split ", "
 }
 
-foreach($prod in $prods | sort -Unique){
+foreach($prod in $prods | Sort-Object -Unique){
 
     write-host $prod`:`n Enter number then press ENTER
     write-host 1 --> Minor revision
