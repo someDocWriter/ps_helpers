@@ -147,13 +147,13 @@ $id
     $concepts.AppendChild($desktop_link) | out-null
 
 
-    $access_link=new_elem 'runtimecheck' $autosar_xml
-    $link_path=$autosar_xml.refentry.id
-    $link_path="polyspace_bug_finder_access_ref#"+$link_path
-    $access_link.href=$link_path
-    $access_link.innertext=$autosar_title
+    # $access_link=new_elem 'runtimecheck' $autosar_xml
+    # $link_path=$autosar_xml.refentry.id
+    # $link_path="polyspace_bug_finder_access_ref#"+$link_path
+    # $access_link.href=$link_path
+    # $access_link.innertext=$autosar_title
 
-    $concepts.AppendChild($access_link) | out-null
+    # $concepts.AppendChild($access_link) | out-null
     #$conceptsgroup=new_elem 'conceptsgroup' $autosar_xml
     $concepts.appendchild($bf_link) |out-null
     #$concepts.appendchild($cp_link) |out-null
@@ -235,3 +235,4 @@ $id
 
 
 }
+Set-Location $here

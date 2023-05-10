@@ -45,7 +45,7 @@ foreach($file in $files) {
 }
 foreach($file in $files){
     $filename=$file.name
-   if(-not($chapter.SelectSingleNode("//xi:include[contains(@href,'/$filename')]",$ns))){
+   if(-not($chapter.xml.SelectSingleNode("//xi:include[contains(@href,'/$filename')]",$ns))){
         #$file
         [xml]$xml=get-content $file
         $new_refname=$xml.refentry.refnamediv.refname.trim()
@@ -54,20 +54,20 @@ foreach($file in $files){
 
         
 
-        $xinclude=new_elem 'xi:include' $chapter
+        $xinclude=new_elem 'xi:include' $chapter.xml
                 
         $xinclude.SetAttribute('xmlns:xi',$doc_center.DocumentElement.xi)
         $xinclude_path_href="$relative_path"+$file.name
         $xinclude.href=$xinclude_path_href
 
-        $fallback=new_elem 'xi:fallback' $chapter
-        $fallback.AppendChild($chapter.CreateComment("Fallback for $xinclude_path_href")) | Out-Null
+        $fallback=new_elem 'xi:fallback' $chapter.xml
+        $fallback.AppendChild($chapter.xml.CreateComment("Fallback for $xinclude_path_href")) | Out-Null
 
         $xinclude.AppendChild($fallback) | out-null
 
-        $xincludes=$chapter.SelectNodes("//xi:include[contains(@href, 'autosar_cpp14/')]",$ns)
+        $xincludes=$chapter.xml.SelectNodes("//xi:include[contains(@href, 'autosar_cpp14/')]",$ns)
 
-        $section=$chapter.chapter #.SelectSingleNode("//ns:section[./ns:title[text()='$group']]", $ns)
+        $section=$chapter.xml.chapter #.SelectSingleNode("//ns:section[./ns:title[text()='$group']]", $ns)
 
         if (-not($xincludes.count)) {
             $section.appendchild($xinclude) | out-null
@@ -102,7 +102,7 @@ foreach($file in $files){
 
 
 
-save_noBOM $chapter_path $chapter
+save_noBOM $chapter_path $chapter.xml
 
 <#
 [hashtable]$category_num=@{};

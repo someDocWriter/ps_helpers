@@ -15,11 +15,11 @@ append listitem to subsection, sorting gui names alphabetically.
 $here=Get-Location
 
 Set-Location $sandbox
-$impact_file =get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml 
+$impact_file =get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml 
 $checkout=0
 
-$impact_file_access = get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_manage_access_results.xml
-$checkout_access=0
+#$impact_file_access = get_xml $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_manage_access_results.xml
+#$checkout_access=0
 
 $files=(Get-ChildItem $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ref\checks\bugfinder\*.xml)
 
@@ -57,7 +57,7 @@ foreach ($file in $files.name){
         if($runtimechecks.href -notcontains $checker_href){
             if(-not($checkout)){
                 
-                p4 edit "$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml"
+                p4 edit "$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml"
                 $checkout+=1
             }
                 
@@ -92,124 +92,20 @@ foreach ($file in $files.name){
         $errors+="Error: Bug Finder $checker_impact impact defects has no $checker_group section"
         $errors+="Error: $checker_longname not added `n"
     }
-    
-    $section_access=$impact_file_access.SelectNodes("//ns:section[./ns:title[contains(.,'$checker_impact')]]/ns:section[./ns:title[contains(.,'$checker_group')]]//ns:itemizedlist", $ns)
-    #$runtimechecks=$impact_file.SelectNodes("//ns:section[./ns:title[contains(.,'$checker_impact')]]/ns:section[./ns:title[contains(.,'$checker_group')]]//ns:runtimecheck", $ns)
-    $runtimechecks_access=$section_access.SelectNodes(".//ns:runtimecheck",$ns)
-
-    if($section_access.haschildnodes){
-        
-
-        if($runtimechecks_access.href -notcontains $checker_href_access){
-            if(-not($checkout_access)){
-                
-                p4 edit "$sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_manage_access_results.xml"
-                $checkout_access+=1
-            }
-                
-
-
-            $listitem=new_elem 'listitem' $impact_file_access # $impact_file.CreateElement('listitem', "http://docbook.org/ns/docbook");
-            $para=new_elem 'para' $impact_file_access # $impact_file.CreateElement('para', "http://docbook.org/ns/docbook");
-            $runtimecheck=new_elem 'runtimecheck' $impact_file_access
-
-
-            $runtimecheck.role="http://docbook.org/xlink/role/olink";
-            $runtimecheck.href=$checker_href_access;
-            $runtimecheck.innertext="$checker_longname";
-
-            $para.AppendChild($runtimecheck) | Out-Null
-            $para.appendchild($impact_file_access.createcomment("###CHECK THIS!!###")) | Out-Null
-            $listitem.Appendchild($para) | Out-Null
-        
-
-            $index=list_sort $runtimechecks_access.innertext $checker_longname
-            #$index
-            if ($index -eq 0) { $section_access.insertbefore($listitem, $section_access.firstchild) | Out-Null}
-            else{$section_access.insertbefore($listitem, $section_access.listitem[$index])| Out-Null}
-
-            $added+="Access $checker_impact impact defect/$checker_group`nAdded: $checker_longname `n"
-             
-        }
-    }
-
-    else{   
-        
-        $errors+="Error: Access $checker_impact impact defects has no $checker_group section"
-        $errors+="Error: Access $checker_longname not added `n"
-    }
-
+ 
 
 
 }
 Set-Location $here
 
 
-# This was used to replace all existing <link> tags with <runtimecheck> tags
-<#
-
-
-$high=$impact_file.SelectNodes("//ns:section[@xml:id='bux4xpy']//ns:link",$ns)
-
-foreach ($link in $high){
-
-    $replacement=$impact_file.CreateElement('runtimecheck', "http://docbook.org/ns/docbook")
-    $replacement.Attributes.Append($impact_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink"))
-    $replacement.Attributes.Append($impact_file.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink"))
-
-    $replacement.href=$link.href
-    $replacement.role=$link.role[0]
-    $replacement.innertext=$link.role[1]
-
-    $link.ParentNode.InsertBefore($replacement, $link)
-    $link.ParentNode.RemoveChild($link)
-
-}
-
-$medium=$impact_file.SelectNodes("//ns:section[@xml:id='bux4xp7-1']//ns:link",$ns)
-
-foreach ($link in $medium){
-
-    $replacement=$impact_file.CreateElement('runtimecheck', "http://docbook.org/ns/docbook")
-    $replacement.Attributes.Append($impact_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink"))
-    $replacement.Attributes.Append($impact_file.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink"))
-
-    $replacement.href=$link.href
-    $replacement.role=$link.role[0]
-    $replacement.innertext=$link.role[1]
-
-    $link.ParentNode.InsertBefore($replacement, $link)
-    $link.ParentNode.RemoveChild($link)
-
-}
-
-$low=$impact_file.SelectNodes("//ns:section[@xml:id='bux4xp7-1_1']//ns:link",$ns)
-
-foreach ($link in $low){
-
-    $replacement=$impact_file.CreateElement('runtimecheck', "http://docbook.org/ns/docbook")
-    $replacement.Attributes.Append($impact_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink"))
-    $replacement.Attributes.Append($impact_file.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink"))
-
-    $replacement.href=$link.href
-    $replacement.role=$link.role[0]
-    $replacement.innertext=$link.role[1]
-
-    $link.ParentNode.InsertBefore($replacement, $link)
-    $link.ParentNode.RemoveChild($link)
-
-} 
-#>
 
 if($checkout){
-    save_noBOM $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\ch_manage_results.xml $impact_file
+    save_noBOM $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml $impact_file
 
 }
 
-if($checkout_access){
-    save_noBOM $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\review\Access\ch_manage_access_results.xml $impact_file_access
 
-}
 
 if($added){
     Write-Host `############`n

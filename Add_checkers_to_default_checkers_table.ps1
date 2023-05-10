@@ -9,6 +9,8 @@ with shareproduct=polyspace_bug_finder_server
 #>
 $here=Get-Location
 Set-Location $sandbox
+
+
 Set-Variable file_path $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\sec_bugfinder_default_checkers.xml
 
 #p4 edit $sandbox\matlab\doc\src\toolbox\shareddoc\polyspace\ug\configuration\shared\ch_configure_bug_finder_defect_checkers.xml | Out-Null
@@ -66,14 +68,7 @@ foreach ($file in $files.name){
             $runtimecheck.SetAttribute('shareproduct','bugfinder')
             $entry1.AppendChild($runtimecheck) |Out-Null
 
-            $server_link=$runtimecheck.clone()
-
-            $href=$server_link.href
-            $href=$href.replace('bugfinder','polyspace_bug_finder_access')
-            $server_link.href=$href
-            $server_link.shareproduct='polyspace_bug_finder_access;polyspace_bug_finder_server'
-
-            $entry1.Appendchild($server_link) | Out-Null
+          
             $row.appendchild($entry1) | Out-Null
 
             $entry2=new_elem 'entry' $table_xml
@@ -106,21 +101,3 @@ else{
     Write-Host `#########`n 
 }
 Set-Location $here
-<#
-
-foreach($rows_checker in $rows_checkers){
-
-    
-    $rows_checker.entry[0].runtimecheck.SetAttribute('shareproduct','bugfinder')
-
-    $server_link=$rows_checker.entry[0].runtimecheck.clone()
-    $href=$server_link.href.replace('bugfinder','polyspace_bug_finder_access')
-    $server_link.href=$href
-    $server_link.shareproduct='polyspace_bug_finder_server'
-    $rows_checker.entry[0].appendchild($server_link) | out-null
-
-}
-
-save_noBOM $file_path $table_xml
-
-#>
