@@ -10,7 +10,7 @@ function dropdown(){
     $okButton = New-Object System.Windows.Forms.Button
     $okButton.Location = New-Object System.Drawing.Point(75,120)
     $okButton.Size = New-Object System.Drawing.Size(75,23)
-    $okButton.Text = 'OK'
+    $okButton.Text = 'Select'
     $okButton.DialogResult = [System.Windows.Forms.DialogResult]::OK
     $form.AcceptButton = $okButton
     $form.Controls.Add($okButton)
@@ -49,13 +49,13 @@ if($roots.count -eq 0){
 }
 
 $sandboxes=@()
-
+$clients=@()
 for($i=1; $i -lt $roots.count; $i++){
-    $root=($roots[$i]-split "(root )")[2]
-    $root=($root -split "( 'Created)")[0].trim()
-    $sandboxes+=$root
+    $root=$roots[$i] -split " "
+    $sandboxes+=($root[4].trim())
+    $clients+=($root[1].trim())
 }
-if($sandboxes.count -eq 1) {$sandbox=$sandboxes}
+if($sandboxes.count -eq 1) {$sandbox=$sandboxes; $client=$clients}
 else{
     $form=dropdown
     $listBox = New-Object System.Windows.Forms.ListBox
@@ -78,10 +78,12 @@ else{
     if ($result -eq [System.Windows.Forms.DialogResult]::OK)
     {
         $sandbox = $listBox.SelectedItem
+        $client = $clients[$sandboxes.indexof($sandbox)]
         
     }
     else{
         write-host "No sandbox selected. Exiting..."
+        $sandbox=-1
         exit
     }
 
@@ -91,18 +93,19 @@ else{
 
 #$sandbox=[string]$sandbox
 Write-host You are using sandbox $sandbox
-
+Write-host You are using perforce client $client
+p4 set P4CLIENT=$client
 #Import xml namespace
 
 $doc_center= get_xml $sandbox\matlab\doc\tools\Oxygen\frameworks\tmwbook.framework\templates\tmwbook\Release_Notes_Book.xml
 
-$ns= New-Object System.Xml.XmlNamespaceManager($doc_center.NameTable)
-$ns.AddNamespace("ns",$doc_center.DocumentElement.xmlns)
-$ns.AddNamespace("xlink",$doc_center.DocumentElement.xlink)
-$ns.AddNamespace("xi", $doc_center.DocumentElement.xi)
-$ns.AddNamespace("mw", $doc_center.DocumentElement.mw)
-$ns.AddNamespace("version", $doc_center.DocumentElement.version)
+$ns= New-Object System.Xml.XmlNamespaceManager($doc_center.xml.NameTable)
+$ns.AddNamespace("ns",$doc_center.xml.DocumentElement.xmlns)
+$ns.AddNamespace("xlink",$doc_center.xml.DocumentElement.xlink)
+$ns.AddNamespace("xi", $doc_center.xml.DocumentElement.xi)
+$ns.AddNamespace("mw", $doc_center.xml.DocumentElement.mw)
+$ns.AddNamespace("version", $doc_center.xml.DocumentElement.version)
 
-$here=$pwd.path
+$here=get-location
 
 Set-Location $sandbox

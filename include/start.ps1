@@ -5,40 +5,38 @@
 
 
 $user = $env:USERNAME
-function new_elem ($elem_name, $master_file) { <# createelement method requires a valid master_file (xml object) 
+function new_elem ($elem_name, $master_file) {
+    <# createelement method requires a valid master_file (xml object) 
                                                     xml elements created from different master_files cannot
                                                     interact with each other (append...) #>
 
-    if($elem_name -eq "xi:include"){
-        $elem=$master_file.CreateElement($elem_name,"http://www.w3.org/2001/XInclude" );
-        $fallback=$master_file.CreateElement("xi:fallback","http://www.w3.org/2001/XInclude" );
+    if ($elem_name -eq "xi:include") {
+        $elem = $master_file.CreateElement($elem_name, "http://www.w3.org/2001/XInclude" );
+        $fallback = $master_file.CreateElement("xi:fallback", "http://www.w3.org/2001/XInclude" );
         $fallback.appendchild($master_file.createcomment("fallback for ")) | out-null
         
-       $elem.appendchild($fallback) | Out-Null
+        $elem.appendchild($fallback) | Out-Null
         $elem.Attributes.Append($master_file.CreateAttribute('href')) | Out-Null
     }
-    else{
-        $elem=$master_file.CreateElement($elem_name,"http://docbook.org/ns/docbook" );
+    else {
+        $elem = $master_file.CreateElement($elem_name, "http://docbook.org/ns/docbook" );
     }
     
-    if($elem_name -eq 'runtimecheck' -or 
+    if ($elem_name -eq 'runtimecheck' -or 
         $elem_name -eq 'analysisopt' -or 
         $elem_name -eq 'function' -or 
         $elem_name -eq 'class' -or 
         $elem_name -eq 'sysobj' -or 
         $elem_name -eq 'property' -or
         $elem_name -eq 'link' -or  
-        $elem_name -eq 'object'){
+        $elem_name -eq 'object') {
 
-        $elem.Attributes.Append($master_file.CreateAttribute('xlink','href',"http://www.w3.org/1999/xlink")) | Out-Null
-        $elem.Attributes.Append($master_file.CreateAttribute('xlink','role',"http://www.w3.org/1999/xlink")) | Out-Null 
-        $elem.role="http://docbook.org/xlink/role/olink";       
+        $elem.Attributes.Append($master_file.CreateAttribute('xlink', 'href', "http://www.w3.org/1999/xlink")) | Out-Null
+        $elem.Attributes.Append($master_file.CreateAttribute('xlink', 'role', "http://www.w3.org/1999/xlink")) | Out-Null 
+        $elem.role = "http://docbook.org/xlink/role/olink";       
     
     }
 
-
-
- 
     return $elem
 
 }
@@ -60,6 +58,29 @@ function append_to_elem {
     }
  
     }
+
+function getText($element){
+
+    $output=""
+    if($element.gettype().name -eq 'String'){
+        $output=$element
+    
+    }
+    else{
+        $output=$element.innertext
+    
+    }
+    $output=$output.trim()
+
+    #$output=$output.trim()
+    #write-host $output
+
+    $output=$output.replace("`n", " ") -replace "\s+", " "
+
+    return $output
+    
+
+}
 
 function xinclude_to_insert($book_xml,$book_path, $file_path){
 
@@ -84,30 +105,51 @@ function xinclude_to_insert($book_xml,$book_path, $file_path){
 
 
 }
+function isListSorted( $a ){
+#takes a list, and compares it element by element to that same list sorted
+#if there is a mismatch function returns 1
+#if the list was sorted there is no mismatch and function returns 0
+#This is terribly innefficient for large lists
+    $count=0
+    $b=$a | sort
+    while($count -lt $a.count){
+        if($a[$count] -ne $b[$count]){
+            return 1
+        }
+        $count++
+    }
+    return 0
+}
 
 function get_xml($path){
-
+    $xmlObj=@{}
     $xml=( Select-Xml -Path $path -XPath / ).Node;
     $xml.PreserveWhitespace=$true
-    return $xml;
+
+    $xmlObj.xml=$xml
+    $xmlObj.path=$path
+    $xmlObj.checkout=0
+    return $xmlObj;
 
 }
 
 function Previous_sibling ($node){
-    $node.previoussibling
-    if ($node.previoussibling.nodetype -eq 'Whitespace'){
-    
-        $node.previoussibling.previoussibling
+    $sibling=$node.PreviousSibling
+    while($sibling.nodetype -eq 'Whitespace'){
+        $sibling=$sibling.previoussibling
     }
+    return $sibling
+
    } #Get previous sibling, if it's whitespace, get its previous sibling
 
 function Next_sibling ($node){
-    $node.nextsibling
-    if ($node.nextsibling.nodetype -eq 'Whitespace'){
-    
-        $node.nextsibling.nextsibling
+    $sibling=$node.NextSibling
+    while($sibling.nodetype -eq 'Whitespace'){
+        $sibling=$sibling.nextsibling
     }
-    } #Get next sibling, if it's whitespace, get its next sibling
+    return $sibling
+
+   } #Get next sibling, if it's whitespace, get its next sibling
 
 function list_sort($list, $new_entry){
     $sorted_list=@()
@@ -126,14 +168,19 @@ function progress_bar($current, $total){
     return $current+=1;
 }
 
-function save_noBOM($path, $xml_object){
+function save_noBOM($filepath, $xml_object) {
 
+
+    if ($PSBoundParameters.count -eq 1 -and 
+        $PSBoundParameters.filepath.getType().Name -eq "Hashtable") {
+        
+        $filepath = $PSBoundParameters.filepath.path
+        $xml_object = $PSBoundParameters.filepath.xml
+    }
     $utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-    $saveParam = New-Object System.IO.StreamWriter("$path", $false, $utf8WithoutBom)
+    $saveParam = New-Object System.IO.StreamWriter("$filepath", $false, $utf8WithoutBom)
     $xml_object.Save($saveParam)
-    $saveParam.Close()
-
-
+    $saveParam.Close() 
 }
 
 function relativepath($from, $to){
@@ -178,7 +225,7 @@ function relativepath($from, $to){
 
 function short2long($shortname){
 
-    $path="//mathworks/devel/jobarchive/Bpolyspace_core/latest_pass/matlab/resources/polyspace/en/gui/checks.xml"
+    $path="//mathworks/devel/jobarchive/Bpolyspace_mbd/latest_pass/matlab/resources/polyspace/en/gui/checks.xml"
     $shortname=$shortname.tolower().trim()
     [xml]$xml=get-content $path
     return $xml.SelectSingleNode("//entry[@key='$shortname']").innertext

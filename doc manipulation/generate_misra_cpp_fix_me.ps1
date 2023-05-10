@@ -198,7 +198,7 @@ foreach($id in $list){
 
         $refsect1_description.AppendChild($troubleshooting) | out-null
 
-        $misra_id=$misra_id.tolower()
+        $misra_id=$misra_id.tolower().replace("-","_")
         $misra_id="misra_cpp_$misra_id"
 
         #anchor
