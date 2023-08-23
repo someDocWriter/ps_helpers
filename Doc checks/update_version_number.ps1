@@ -2,7 +2,6 @@
     [Parameter(Mandatory=$true)]$version,
     $productFolder
 )
-write-host $PSScriptRoot
 $currentDir=get-location
 set-location $PSScriptRoot
 $start_script_path=Resolve-Path "..\include\start.ps1"
