@@ -55,6 +55,7 @@ function append_to_elem {
     param([System.Xml.XmlLinkedNode]$name, [System.Xml.XmlLinkedNode[]]$array)
     foreach($item in $array) {
     $name.appendchild($item) |out-null
+
     }
  
     }
@@ -128,9 +129,15 @@ function get_xml($path){
 
     $xmlObj.xml=$xml
     $xmlObj.path=$path
-    $xmlObj.checkout=0
+    $xmlObj.isCheckedOut=0
     return $xmlObj;
 
+}
+function checkout($xmlObj){
+    if($xmlObj.isCheckedOut -eq 0){
+        p4 edit $xmlObj.path | out-null
+        $xml.isCheckedOut+=1
+    }
 }
 
 function Previous_sibling ($node){
@@ -170,12 +177,12 @@ function progress_bar($current, $total){
 
 function save_noBOM($filepath, $xml_object) {
 
-
     if ($PSBoundParameters.count -eq 1 -and 
         $PSBoundParameters.filepath.getType().Name -eq "Hashtable") {
         
         $filepath = $PSBoundParameters.filepath.path
         $xml_object = $PSBoundParameters.filepath.xml
+        
     }
     $utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
     $saveParam = New-Object System.IO.StreamWriter("$filepath", $false, $utf8WithoutBom)
