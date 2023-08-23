@@ -239,8 +239,10 @@ function short2long($shortname){
 
 
 }
+set-location $PSScriptRoot
+$sandbox_script_path=resolve-path ".\sandbox_prompt.ps1"
 # Call script that creates a select sandbox popup
-."\\mathworks\home\nbenatma\xml_script\include\sandbox_prompt.ps1"
+."$sandbox_script_path"
 
 
 

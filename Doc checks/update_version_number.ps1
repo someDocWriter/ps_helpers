@@ -2,10 +2,11 @@
     [Parameter(Mandatory=$true)]$version,
     $productFolder
 )
-
+write-host $PSScriptRoot
 $currentDir=get-location
-."..\include\start.ps1"
-
+set-location $PSScriptRoot
+$start_script_path=Resolve-Path "..\include\start.ps1"
+."$start_script_path"
 function update_version_number($book, $product_folder){
     write-host Editing $book...
     $xml=get_xml $book
@@ -66,7 +67,7 @@ function update_version_number($book, $product_folder){
     $revision.innerxml=$formattedXML
 
 
-    save_noBOM $xml
+    #save_noBOM $xml
 
 }
 $docroot = "$sandbox\matlab\doc\src\toolbox"
