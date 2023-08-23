@@ -18,4 +18,4 @@ The `xml_script` folder is created in the current directory and contains all the
 # Usage
 |Action| Location of Script | Example|
 |------|--------------------|--------|
-|Update book version numbers| `xml_script\Doc checks\update_version_number.ps1`| `update_version_number.ps1 -version 24a1 -productFolder polyspace_test`<br>If you omit `-productFolder` the script updates the version numbers for all the Polyspace product books.<br>The version is mandatory, if you omit `-version`, you are asked to enter at the command line. To find the version for the current release, see [PaRC](https://inside-apps.mathworks.com/parc/)|
+|Update book version numbers| `xml_script\Doc checks\update_version_number.ps1`| `update_version_number.ps1 -version 24a1 -productFolder polyspace_test`<br>If you omit `-productFolder` the script updates the version numbers for all the Polyspace product books.<br>The version is mandatory, if you omit `-version`, you are asked to enter it at the command line. To find the version for the current release, see [PaRC](https://inside-apps.mathworks.com/parc/).|
