@@ -66,7 +66,7 @@ function update_version_number($book, $product_folder){
     $revision.innerxml=$formattedXML
 
 
-    #save_noBOM $xml
+    save_noBOM $xml
 
 }
 $docroot = "$sandbox\matlab\doc\src\toolbox"
