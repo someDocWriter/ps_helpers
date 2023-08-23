@@ -2,7 +2,9 @@
     [Parameter(Mandatory=$true)]$version,
     $productFolder
 )
-."H:\xml_script\include\start.ps1"
+
+$currentDir=get-location
+."..\include\start.ps1"
 
 function update_version_number($book, $product_folder){
     write-host Editing $book...
@@ -27,7 +29,7 @@ function update_version_number($book, $product_folder){
     if($product_folder -eq "codeprover"){
         $revremark.InnerText =$revremark.InnerText -replace "Version", "Polyspace Code Prover and Polyspace Code Prover Server Version"
     }
-       
+
     checkout $xml
     
     $year=[int]($version -split "\.")[0]+ 2000   
@@ -35,7 +37,7 @@ function update_version_number($book, $product_folder){
     switch(($version -split "\.")[1]){
         1 {
             $date.innertext=$date.innertext -replace "MMMM","March"
-            $revremark.innertext=($revremark.innretext -replace "VV.v", "$version")  -replace "RRRR.r",("R"+"$year"+"a")
+            $revremark.innertext=($revremark.innertext -replace "VV.v", "$version")  -replace "RRRR.r",("R"+"$year"+"a")
             break
                           
         }
@@ -45,7 +47,7 @@ function update_version_number($book, $product_folder){
             break
                           
         }
-
+        
     
     }
     append_to_elem $revision @($revnumber, $date, $revremark)
@@ -94,3 +96,5 @@ foreach($productFolder in $productToUpdate){
         
     }
 }
+
+set-location $currentDir
